@@ -97,45 +97,8 @@
                 <div class="text-center"><p class="text-xs text-slate-400 font-bold mb-1">⭐️ 全体の平均正答率</p><p class="text-2xl font-extrabold text-emerald-500"><span id="student-stat-avg">0</span><span class="text-sm ml-1 text-slate-500">%</span></p></div>
             </div>
 
-            <!-- ★今週の提出課題（Day 1〜Day 7 ＆ カテゴリ別ボタン自動分割 ＆ 全クリアでマスターコード発行） -->
-            <div id="student-weekly-assignment-area" class="hidden bg-white rounded-4xl shadow-lg border-4 border-amber-300 overflow-hidden flex-col">
-                <div class="bg-gradient-to-r from-amber-500 via-orange-500 to-rose-500 p-5 md:p-8 relative overflow-hidden flex flex-col sm:flex-row items-center justify-between gap-4">
-                    <div class="absolute -top-10 -right-10 w-32 h-32 bg-white rounded-full opacity-15 blur-2xl pointer-events-none"></div>
-                    <div class="relative z-10 flex items-center gap-4 text-white w-full sm:w-auto">
-                        <span class="text-4xl md:text-5xl animate-float drop-shadow-md">📝</span>
-                        <div>
-                            <div class="flex flex-wrap items-center gap-2 mb-1">
-                                <span class="bg-white/25 text-white text-[10px] md:text-xs font-extrabold px-2.5 py-0.5 rounded-full tracking-wider">WEEKLY MISSION (B4課題)</span>
-                                <span id="weekly-assignment-status-badge" class="bg-slate-900/30 text-white text-[11px] font-extrabold px-3 py-0.5 rounded-full">進捗: 0 / 0 クリア</span>
-                            </div>
-                            <h3 id="weekly-assignment-title-display" class="text-xl md:text-2xl font-extrabold">今週の提出課題</h3>
-                            <p id="weekly-assignment-desc-display" class="text-xs font-bold text-white/90 mt-1">Dayごとの各カテゴリボタンをすべて満点（👑PERFECT）にすると、提出用マスターコードが出現します！</p>
-                        </div>
-                    </div>
-                    <button onclick="handleWeeklyBannerAction()" class="relative z-10 w-full sm:w-auto bg-white text-orange-600 hover:bg-amber-50 font-extrabold py-3.5 px-6 rounded-2xl shadow-lg active:scale-95 transition-all flex items-center justify-center gap-2 text-sm md:text-base flex-shrink-0 mt-2 sm:mt-0">
-                        <i id="weekly-action-icon" data-lucide="layers" class="w-5 h-5"></i><span id="weekly-action-btn-text">課題ステージを閉じる</span>
-                    </button>
-                </div>
-
-                <!-- ★全ステージ満点達成時にのみ出現するマスターコード表示エリア -->
-                <div id="weekly-master-code-banner" class="hidden bg-amber-50 border-b-2 border-amber-200 p-5 md:p-6 text-center animate-fade-in">
-                    <p class="text-xs md:text-sm font-extrabold text-amber-800 mb-1">🎉 今週の全ステージ満点コンプリート達成！B4プリント記入用 マスターコード 🎉</p>
-                    <div id="weekly-master-code-display" class="inline-block text-2xl md:text-4xl font-extrabold text-slate-800 tracking-widest font-mono bg-white py-2 px-6 rounded-2xl border-2 border-amber-400 shadow-sm my-1">HK-0000-ALL</div>
-                    <p class="text-[11px] text-amber-700 font-bold mt-1">※このマスターコードをB4プリントの所定欄に記入して提出しよう！</p>
-                </div>
-
-                <!-- ★Day 1 〜 Day 7 のステージボタン一覧が並ぶエリア -->
-                <div id="weekly-stages-panel" class="p-4 md:p-6 bg-amber-50/40 space-y-5">
-                    <div class="flex flex-wrap items-center justify-between gap-2">
-                        <p class="text-xs md:text-sm font-extrabold text-slate-700 flex items-center gap-1.5">
-                            <i data-lucide="flag" class="w-4 h-4 text-orange-500"></i>
-                            <span>Day別 課題ステージ一覧（ボタンを押してスタート！）</span>
-                        </p>
-                        <span class="text-[11px] font-bold text-slate-500">※すべてのボタンを👑PERFECTにするとマスターコード解禁</span>
-                    </div>
-                    <div id="weekly-stages-grid" class="space-y-4"></div>
-                </div>
-            </div>
+            <!-- ★公開中の提出課題一覧（複数週の同時配信に対応：最新だけ展開、他は折りたたみ式） -->
+            <div id="student-weekly-assignments-container" class="hidden space-y-4"></div>
 
             <div id="student-daily-quest-area" class="hidden bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 rounded-4xl shadow-md p-5 md:p-8 relative overflow-hidden flex-col sm:flex-row items-center justify-between gap-4 border-4 border-white/20">
                 <div class="absolute -top-10 -right-10 w-32 h-32 bg-white rounded-full opacity-10 blur-2xl pointer-events-none"></div>
@@ -250,7 +213,6 @@
                     <div class="bg-slate-50 p-5 rounded-2xl border-2 border-slate-100 mb-6">
                         <div class="flex items-center justify-between mb-2">
                             <p id="reading-explanation-label" class="text-xs font-bold text-slate-400 flex items-center gap-1"><i data-lucide="book-open" class="w-4 h-4"></i> 解説・訳</p>
-                            <!-- ★修正②：readingモードのときは非表示にするボタン -->
                             <button id="explanation-tts-btn" onclick="speakCurrentAnswer()" class="text-xs bg-white hover:bg-sky-50 text-sky-600 border border-sky-200 font-extrabold px-3 py-1 rounded-xl flex items-center gap-1 shadow-sm active:scale-95 transition-all">
                                 <i data-lucide="volume-2" class="w-3.5 h-3.5"></i><span>正解の英語を聞く</span>
                             </button>
@@ -274,7 +236,7 @@
             </div>
         </section>
 
-        <!-- ★リザルト画面（修正①：個別コードを表示せずシンプルに👑PERFECT!のみ表示） -->
+        <!-- ★リザルト画面 -->
         <section id="view-quiz-finish" class="hidden w-full max-w-2xl mx-auto bg-white rounded-4xl shadow-xl border-4 border-amber-300 p-6 md:p-10 text-center relative overflow-hidden">
             <span id="finish-icon" class="text-6xl md:text-7xl inline-block mb-3 animate-float">🎉</span>
             <h2 id="finish-title" class="text-2xl md:text-4xl font-extrabold text-slate-800 mb-2">クエストクリア！</h2>
@@ -292,7 +254,6 @@
                 </div>
             </div>
 
-            <!-- ★間違えた問題だけを復習するボタン ＆ もう一度挑戦するボタン -->
             <div class="space-y-3 mb-6">
                 <button id="finish-retry-wrong-btn" onclick="retryWrongQuestions()" class="hidden w-full bg-rose-500 hover:bg-rose-600 text-white font-extrabold py-4 px-6 rounded-2xl shadow-md active:scale-[0.97] transition-all flex items-center justify-center gap-2 text-base">
                     <i data-lucide="zap" class="w-5 h-5"></i>
@@ -304,7 +265,6 @@
                 </button>
             </div>
 
-            <!-- 振り返り用：全問題の正誤と解説リスト -->
             <div class="text-left bg-slate-50 rounded-3xl p-4 md:p-6 border-2 border-slate-100 mb-6">
                 <h3 class="text-sm font-extrabold text-slate-700 mb-3 flex items-center gap-2">
                     <i data-lucide="clipboard-list" class="w-4 h-4 text-amber-500"></i>
@@ -321,7 +281,7 @@
             <div class="bg-slate-800 text-white p-5 md:p-6 rounded-4xl shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-4 relative overflow-hidden mb-6">
                 <div class="flex items-center gap-3.5 relative z-10 min-w-0">
                     <div class="bg-amber-400 text-slate-900 p-2.5 rounded-2xl shadow-md rotate-[-3deg] flex-shrink-0"><i data-lucide="sliders" class="w-6 h-6"></i></div>
-                    <div class="min-w-0"><h2 class="text-lg md:text-xl font-extrabold tracking-wide truncate">管理室</h2><p class="text-[10px] md:text-xs text-slate-300 mt-1 font-bold">Day1〜Day7課題配信・課題別CSV出力・スプレッドシート連携</p></div>
+                    <div class="min-w-0"><h2 class="text-lg md:text-xl font-extrabold tracking-wide truncate">管理室</h2><p class="text-[10px] md:text-xs text-slate-300 mt-1 font-bold">複数週の課題アーカイブ管理・課題別CSV出力・スプレッドシート連携</p></div>
                 </div>
             </div>
 
@@ -344,7 +304,7 @@
                         <i data-lucide="users" class="text-sky-500 w-5 h-5"></i><span>クラス全体の学習成績表</span>
                     </h3>
                     <div class="flex flex-wrap items-center gap-2">
-                        <select id="admin-quest-filter" onchange="updateAdminHistoryUI()" class="px-3 py-2 rounded-xl border-2 border-slate-200 text-xs font-extrabold text-slate-700 bg-slate-50 focus:outline-none focus:border-sky-400">
+                        <select id="admin-quest-filter" onchange="updateAdminHistoryUI()" class="px-3 py-2 rounded-xl border-2 border-slate-200 text-xs font-extrabold text-slate-700 bg-slate-50 focus:outline-none focus:border-sky-400 max-w-xs sm:max-w-md">
                             <option value="ALL">すべてのクエスト（総合）</option>
                         </select>
                         <button onclick="exportQuestReportCSV()" class="bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold px-4 py-2 rounded-xl shadow-sm active:scale-95 transition-all flex items-center gap-1.5 text-xs">
@@ -374,18 +334,22 @@
             <!-- タブ3：設定・課題配信・データ連携 -->
             <div id="tab-content-settings" class="hidden grid grid-cols-1 lg:grid-cols-2 gap-6 md:gap-8">
                 <div class="space-y-6">
-                    <!-- ★Day 1 〜 Day 7 の7枠ID指定パネル（各枠内でmain_category別に自動ボタン化） -->
+                    <!-- ★課題パックの作成・編集フォーム（新規追加しても過去の課題は消えません） -->
                     <div class="bg-white rounded-4xl shadow-sm border-4 border-orange-200 p-5 md:p-6">
-                        <h3 class="text-base font-extrabold text-slate-800 mb-3 flex items-center gap-2 border-b-2 border-slate-100 pb-3">
-                            <i data-lucide="pen-tool" class="text-orange-500 w-5 h-5"></i><span>📝 今週の提出課題（Day 1 〜 Day 7）配信設定</span>
-                        </h3>
-                        <form onsubmit="handleSaveWeeklyAssignment(event)" class="space-y-4">
+                        <div class="flex items-center justify-between border-b-2 border-slate-100 pb-3 mb-3">
+                            <h3 id="weekly-form-heading" class="text-base font-extrabold text-slate-800 flex items-center gap-2">
+                                <i data-lucide="pen-tool" class="text-orange-500 w-5 h-5"></i><span>📝 新しい課題パックを作成・配信</span>
+                            </h3>
+                            <button type="button" id="weekly-cancel-edit-btn" onclick="resetAssignmentForm()" class="hidden text-[11px] font-extrabold text-slate-500 hover:text-slate-700 bg-slate-100 px-2.5 py-1 rounded-lg">新規作成に戻る</button>
+                        </div>
+                        <form onsubmit="handleSaveAssignment(event)" class="space-y-4">
+                            <input type="hidden" id="weekly-doc-id" value="">
                             <div class="flex items-center gap-2 bg-orange-50 p-3 rounded-2xl border border-orange-200">
-                                <input type="checkbox" id="weekly-active" class="w-4 h-4 accent-orange-500 rounded cursor-pointer">
-                                <label for="weekly-active" class="text-xs font-extrabold text-orange-800 cursor-pointer">生徒のホーム画面の一番上に「今週の課題」を表示する</label>
+                                <input type="checkbox" id="weekly-active" checked class="w-4 h-4 accent-orange-500 rounded cursor-pointer">
+                                <label for="weekly-active" class="text-xs font-extrabold text-orange-800 cursor-pointer">生徒のホーム画面に表示する（公開ON）</label>
                             </div>
                             <div>
-                                <label class="block text-xs font-extrabold text-slate-600 mb-1">課題タイトル（成績表やB4シートの名称になります）</label>
+                                <label class="block text-xs font-extrabold text-slate-600 mb-1">課題タイトル（週ごとにユニークな名称にしてください）</label>
                                 <input type="text" id="weekly-title" required placeholder="例: 【第1週課題】デイリー英語ミッション" class="w-full px-4 py-2.5 rounded-2xl border-2 border-slate-200 focus:outline-none focus:border-orange-400 text-xs text-slate-700 font-bold bg-slate-50">
                             </div>
 
@@ -395,16 +359,16 @@
                                     <span class="text-[10px] font-bold text-amber-700">※空欄のDayは非表示になります</span>
                                 </div>
                                 <p class="text-[11px] text-slate-500 font-bold leading-relaxed">
-                                    各Day枠に問題ID（例: 1001-1010, 2001-2005）を入力すると、生徒画面ではそのDayの中でさらに main_category（単語・4択・並べ替え等）ごとのボタンに自動分割されて並びます。
+                                    各Day枠に問題ID（例: 10195-10205, 2001-2005）を入力すると、生徒画面ではそのDayの中でさらにカテゴリごとのボタンに自動分割されます。
                                 </p>
                                 <div class="space-y-2 pt-1">
                                     <div class="flex items-center gap-2">
                                         <span class="w-16 text-xs font-extrabold text-orange-700 bg-orange-100 py-2 rounded-xl text-center flex-shrink-0">Day 1</span>
-                                        <input type="text" id="weekly-day-1" placeholder="例: 1001-1010, 2001-2005" class="w-full px-3 py-2 rounded-xl border border-amber-200 focus:outline-none focus:border-orange-400 text-xs font-mono font-bold bg-white">
+                                        <input type="text" id="weekly-day-1" placeholder="例: 10195-10205, 2001-2005" class="w-full px-3 py-2 rounded-xl border border-amber-200 focus:outline-none focus:border-orange-400 text-xs font-mono font-bold bg-white">
                                     </div>
                                     <div class="flex items-center gap-2">
                                         <span class="w-16 text-xs font-extrabold text-orange-700 bg-orange-100 py-2 rounded-xl text-center flex-shrink-0">Day 2</span>
-                                        <input type="text" id="weekly-day-2" placeholder="例: 1011-1020, 2006-2010" class="w-full px-3 py-2 rounded-xl border border-amber-200 focus:outline-none focus:border-orange-400 text-xs font-mono font-bold bg-white">
+                                        <input type="text" id="weekly-day-2" placeholder="例: 10206-10217, 2006-2010" class="w-full px-3 py-2 rounded-xl border border-amber-200 focus:outline-none focus:border-orange-400 text-xs font-mono font-bold bg-white">
                                     </div>
                                     <div class="flex items-center gap-2">
                                         <span class="w-16 text-xs font-extrabold text-orange-700 bg-orange-100 py-2 rounded-xl text-center flex-shrink-0">Day 3</span>
@@ -429,12 +393,25 @@
                                 </div>
                             </div>
 
-                            <button type="submit" class="w-full bg-orange-500 hover:bg-orange-600 text-white font-extrabold py-3 px-4 rounded-2xl shadow-md active:scale-[0.97] transition-all flex items-center justify-center gap-1.5 text-xs">
-                                <i data-lucide="send" class="w-4 h-4"></i><span>この内容で「今週の課題」を配信・更新する</span>
+                            <button type="submit" id="weekly-submit-btn" class="w-full bg-orange-500 hover:bg-orange-600 text-white font-extrabold py-3 px-4 rounded-2xl shadow-md active:scale-[0.97] transition-all flex items-center justify-center gap-1.5 text-xs">
+                                <i data-lucide="send" class="w-4 h-4"></i><span>新しい課題パックとして保存・配信する</span>
                             </button>
                         </form>
                     </div>
 
+                    <!-- ★登録済み課題パック一覧（アーカイブ管理：表示ON/OFF切替・編集・成績確認） -->
+                    <div class="bg-white rounded-4xl shadow-sm border-4 border-amber-200 p-5 md:p-6">
+                        <h3 class="text-base font-extrabold text-slate-800 mb-2 flex items-center gap-2 border-b-2 border-slate-100 pb-3">
+                            <i data-lucide="archive" class="text-amber-500 w-5 h-5"></i><span>📚 配信済み・過去の課題パック一覧（永久保存）</span>
+                        </h3>
+                        <p class="text-[11px] font-bold text-slate-500 mb-3 leading-relaxed">
+                            ※「表示OFF（アーカイブ）」にしてもデータと生徒の達成記録は消えません。長期欠席の生徒向けに後から「表示ON」に戻すことや、学期末に「成績を見る」からいつでも確認・CSV出力ができます。
+                        </p>
+                        <div id="admin-assignments-list" class="space-y-2.5 max-h-[380px] overflow-y-auto pr-1 custom-scrollbar"></div>
+                    </div>
+                </div>
+
+                <div class="space-y-6">
                     <!-- GoogleスプレッドシートURL同期 ＆ CSV管理 -->
                     <div class="bg-white rounded-4xl shadow-sm border-4 border-emerald-200 p-5 md:p-6">
                         <h3 class="text-base font-extrabold text-slate-800 mb-4 flex items-center gap-2 border-b-2 border-slate-100 pb-3"><i data-lucide="database" class="text-emerald-500 w-5 h-5"></i><span>スプレッドシート連携 ＆ CSV問題管理</span></h3>
@@ -457,9 +434,7 @@
                             <label for="csv-file" class="w-full bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold py-3 px-4 rounded-2xl shadow-md active:scale-[0.97] transition-all flex items-center justify-center gap-2 text-xs cursor-pointer mt-2"><i data-lucide="upload-cloud" class="w-4 h-4"></i><span>CSVファイルを選んで一括登録</span></label>
                         </div>
                     </div>
-                </div>
 
-                <div class="space-y-6">
                     <div class="bg-white rounded-4xl shadow-sm border-4 border-rose-100 p-5 md:p-6"><h3 class="text-base font-extrabold text-slate-800 mb-4 flex items-center gap-2 border-b-2 border-slate-100 pb-3"><i data-lucide="key" class="text-rose-500 w-5 h-5"></i><span>生徒用「合言葉」の変更</span></h3><form onsubmit="handleUpdatePasscode(event)" class="space-y-3"><div><input type="text" id="admin-passcode" required placeholder="読み込み中..." class="w-full px-4 py-2.5 rounded-2xl border-3 border-slate-100 focus:outline-none focus:ring-4 focus:ring-rose-100 focus:border-rose-400 text-sm text-slate-700 font-bold bg-slate-50"></div><button type="submit" class="w-full bg-rose-500 hover:bg-rose-600 text-white font-extrabold py-3 px-4 rounded-2xl shadow-md active:scale-[0.97] transition-all flex items-center justify-center gap-1.5 text-xs"><i data-lucide="save" class="w-4 h-4"></i><span>この合言葉に変更する</span></button></form></div>
                     <div class="bg-white rounded-4xl shadow-sm border-4 border-amber-200 p-5 md:p-6"><h3 class="text-base font-extrabold text-slate-800 mb-4 flex items-center gap-2 border-b-2 border-slate-100 pb-3"><i data-lucide="folder-plus" class="text-amber-500 w-5 h-5"></i><span>新しいカテゴリを増やす</span></h3><form onsubmit="handleCreateCategory(event)" class="space-y-3.5"><div><label class="block text-xs font-extrabold text-slate-600 mb-1">カテゴリ名 (日本語)</label><input type="text" id="cat-ja" required placeholder="例: 語法・文法" class="w-full px-4 py-2.5 rounded-2xl border-3 border-slate-100 focus:outline-none focus:ring-4 focus:ring-amber-100 focus:border-amber-400 text-xs text-slate-700 font-bold bg-slate-50"></div><div><label class="block text-xs font-extrabold text-slate-600 mb-1">英語表記 (大文字)</label><input type="text" id="cat-en" required placeholder="例: GRAMMAR" class="w-full px-4 py-2.5 rounded-2xl border-3 border-slate-100 focus:outline-none focus:ring-4 focus:ring-amber-100 focus:border-amber-400 text-xs text-slate-700 font-bold bg-slate-50"></div><div class="grid grid-cols-2 gap-2"><div><label class="block text-xs font-extrabold text-slate-600 mb-1">色</label><select id="cat-color" required class="w-full px-3 py-2.5 rounded-2xl border-3 border-slate-100 focus:outline-none focus:ring-4 focus:ring-amber-100 focus:border-amber-400 text-xs text-slate-700 font-bold bg-slate-50"><option value="orange">オレンジ</option><option value="teal">ミント</option><option value="sky">スカイ</option><option value="purple">パープル</option><option value="pink">ピンク</option></select></div><div><label class="block text-xs font-extrabold text-slate-600 mb-1">アイコン</label><select id="cat-icon" required class="w-full px-3 py-2.5 rounded-2xl border-3 border-slate-100 focus:outline-none focus:ring-4 focus:ring-amber-100 focus:border-amber-400 text-xs text-slate-700 font-bold bg-slate-50"><option value="calendar">カレンダー</option><option value="list-checks">チェック</option><option value="book-open">本</option><option value="headphones">ヘッドホン</option><option value="pencil">ペン</option></select></div></div><button type="submit" class="w-full bg-amber-400 hover:bg-amber-500 text-slate-900 font-extrabold py-3 px-4 rounded-2xl shadow-md active:scale-[0.97] transition-all flex items-center justify-center gap-1.5 text-xs mt-3"><i data-lucide="plus" class="w-4 h-4"></i><span>カテゴリを作成</span></button></form></div>
                     <div class="bg-white rounded-4xl shadow-sm border-4 border-slate-100 p-5 md:p-6"><h3 class="text-base font-extrabold text-slate-800 flex items-center gap-2 border-b-2 border-slate-100 pb-3 mb-4"><i data-lucide="folder" class="text-amber-500 w-5 h-5"></i><span>カテゴリの管理・並べ替え・削除</span></h3><div id="admin-categories-list" class="grid grid-cols-1 gap-3"></div></div>
@@ -480,7 +455,8 @@
         let currentUser = null; let isAdmin = false; let systemPasscode = ""; 
         let currentStudentId = ""; 
         let localCategories = []; let localQuestions = []; let localHistory = []; 
-        let weeklyAssignment = { active: false, title: "", dayRawIds: ["", "", "", "", "", "", ""] };
+        let localAssignments = []; // ★複数週の課題パックをすべて保持する配列（新しい順）
+        let legacyWeeklyAssignment = null; // ★旧バージョンで登録済みだった1件の引き継ぎ用
         let sheetCsvUrl = "";
         let activeCategory = null;
         let adminStudentSortMode = 'id'; 
@@ -492,7 +468,7 @@
         const urlParams = new URLSearchParams(window.location.search);
         if (urlParams.get('admin') === 'true') document.getElementById('admin-login-area').classList.remove('hidden');
 
-        // 今週の課題パック（全Day・全カテゴリボタン）満点コンプリート時の「マスターコード」生成関数
+        // 課題パック（全Day・全カテゴリボタン）満点コンプリート時の「マスターコード」生成関数
         function generateWeeklyMasterCode(studentId, title, stageCount) {
             const cleanId = String(studentId || "GUEST").trim();
             const numMatch = cleanId.match(/\d+/);
@@ -528,10 +504,25 @@
             return result;
         }
 
-        function getWeeklyDaysAndStages() {
+        // ★全課題パック（新コレクション＋未移行の旧データがあればそれも安全に含める）を取得
+        function getAllAssignmentsCombined() {
+            const list = [...localAssignments];
+            if (legacyWeeklyAssignment && legacyWeeklyAssignment.title) {
+                const alreadyMigrated = list.some(a => a.title === legacyWeeklyAssignment.title);
+                if (!alreadyMigrated) {
+                    list.push(legacyWeeklyAssignment);
+                }
+            }
+            list.sort((a, b) => new Date(b.createdAt || b.updatedAt || 0) - new Date(a.createdAt || a.updatedAt || 0));
+            return list;
+        }
+
+        // ★指定された1つの課題パックから Day 1〜7 とカテゴリ別ステージを生成
+        function getAssignmentDaysAndStages(assignment) {
             const daysResult = [];
             const allStagesFlat = [];
-            const rawArr = Array.isArray(weeklyAssignment.dayRawIds) ? weeklyAssignment.dayRawIds : [];
+            if (!assignment) return { days: daysResult, allStages: allStagesFlat };
+            const rawArr = Array.isArray(assignment.dayRawIds) ? assignment.dayRawIds : [];
 
             for (let i = 0; i < 7; i++) {
                 const dayNum = i + 1;
@@ -563,8 +554,9 @@
                 const dayStages = catGroups.map(catName => {
                     const qs = catMap[catName];
                     const scoredCount = qs.filter(q => String(q.type || "default").toLowerCase().trim() !== 'lecture').length;
-                    const questKey = `${weeklyAssignment.title} [Day${dayNum}: ${catName}]`;
+                    const questKey = `${assignment.title} [Day${dayNum}: ${catName}]`;
                     const stageObj = {
+                        assignmentId: assignment.docId,
                         dayNum,
                         catName,
                         questKey,
@@ -638,6 +630,30 @@
             onSnapshot(collection(db, 'history'), (snapshot) => { localHistory = []; snapshot.forEach(doc => { localHistory.push({ docId: doc.id, ...doc.data() }); }); updateQuestFilterDropdown(); updateAdminHistoryUI(); if(!isAdmin) updateUI(); });
             onSnapshot(doc(db, 'settings', 'passcode'), (docSnap) => { if (docSnap.exists()) { systemPasscode = docSnap.data().value; const passInput = document.getElementById('admin-passcode'); if(passInput && document.activeElement !== passInput) { passInput.value = systemPasscode; } } });
             
+            // ★新しい複数課題コレクション（assignments）をリアルタイム監視
+            onSnapshot(collection(db, 'assignments'), (snapshot) => {
+                localAssignments = [];
+                snapshot.forEach(docSnap => {
+                    const data = docSnap.data();
+                    let dayRawIds = ["", "", "", "", "", "", ""];
+                    if (Array.isArray(data.dayRawIds)) {
+                        for (let i = 0; i < 7; i++) dayRawIds[i] = data.dayRawIds[i] || "";
+                    }
+                    localAssignments.push({
+                        docId: docSnap.id,
+                        active: !!data.active,
+                        title: data.title || "名称未設定の課題",
+                        dayRawIds,
+                        createdAt: data.createdAt || data.updatedAt || new Date(0).toISOString(),
+                        updatedAt: data.updatedAt || data.createdAt || new Date(0).toISOString()
+                    });
+                });
+                updateUI();
+                updateQuestFilterDropdown();
+                updateAdminHistoryUI();
+            });
+
+            // ★旧バージョンの settings/weekly_assignment も安全に読み込んでおく（既存データ保護）
             onSnapshot(doc(db, 'settings', 'weekly_assignment'), (docSnap) => {
                 if (docSnap.exists()) {
                     const data = docSnap.data();
@@ -647,24 +663,26 @@
                     } else if (data.rawIds) {
                         dayRawIds[0] = data.rawIds;
                     }
-                    weeklyAssignment = {
-                        active: !!data.active,
-                        title: data.title || "今週の提出課題",
-                        dayRawIds
-                    };
-                    const activeEl = document.getElementById('weekly-active');
-                    const titleEl = document.getElementById('weekly-title');
-                    if (activeEl && document.activeElement !== activeEl) activeEl.checked = weeklyAssignment.active;
-                    if (titleEl && document.activeElement !== titleEl) titleEl.value = weeklyAssignment.title;
-                    for (let i = 1; i <= 7; i++) {
-                        const dayInput = document.getElementById(`weekly-day-${i}`);
-                        if (dayInput && document.activeElement !== dayInput) {
-                            dayInput.value = weeklyAssignment.dayRawIds[i - 1] || "";
-                        }
+                    const hasAnyId = dayRawIds.some(v => v.trim() !== "");
+                    if (hasAnyId) {
+                        legacyWeeklyAssignment = {
+                            docId: "__LEGACY__",
+                            active: !!data.active,
+                            title: data.title || "今週の提出課題",
+                            dayRawIds,
+                            createdAt: data.updatedAt || new Date(0).toISOString(),
+                            updatedAt: data.updatedAt || new Date(0).toISOString(),
+                            isLegacy: true
+                        };
+                    } else {
+                        legacyWeeklyAssignment = null;
                     }
+                } else {
+                    legacyWeeklyAssignment = null;
                 }
                 updateUI();
                 updateQuestFilterDropdown();
+                updateAdminHistoryUI();
             });
 
             onSnapshot(doc(db, 'settings', 'sheet_sync'), (docSnap) => {
@@ -676,8 +694,10 @@
             });
         }
 
-        window.handleSaveWeeklyAssignment = async function(e) {
+        // ★課題パックの新規保存・更新
+        window.handleSaveAssignment = async function(e) {
             e.preventDefault();
+            const docId = (document.getElementById('weekly-doc-id')?.value || "").trim();
             const active = document.getElementById('weekly-active').checked;
             const title = document.getElementById('weekly-title').value.trim();
             const dayRawIds = [];
@@ -689,30 +709,116 @@
                 totalIdsCount += parseQuestionIds(val).length;
             }
 
-            if (active && totalIdsCount === 0) {
+            if (totalIdsCount === 0) {
                 alert("Day 1 〜 Day 7 のいずれかに、出題する問題IDを1つ以上入力してください。");
                 return;
             }
+
+            const nowIso = new Date().toISOString();
             try {
-                await setDoc(doc(db, 'settings', 'weekly_assignment'), {
-                    active,
-                    title,
-                    dayRawIds,
-                    updatedAt: new Date().toISOString()
-                });
-                const activeDaysCount = dayRawIds.filter(Boolean).length;
-                showToast(`「${title}」（全${activeDaysCount}日分・延べ${totalIdsCount}問）を配信設定しました！📝`);
+                if (docId && docId !== "__LEGACY__") {
+                    await updateDoc(doc(db, 'assignments', docId), {
+                        active,
+                        title,
+                        dayRawIds,
+                        updatedAt: nowIso
+                    });
+                    showToast(`課題パック「${title}」を更新しました！✏️`);
+                } else {
+                    await addDoc(collection(db, 'assignments'), {
+                        active,
+                        title,
+                        dayRawIds,
+                        createdAt: nowIso,
+                        updatedAt: nowIso
+                    });
+                    if (docId === "__LEGACY__") {
+                        await setDoc(doc(db, 'settings', 'weekly_assignment'), { active: false, title: "", dayRawIds: ["","","","","","",""] });
+                    }
+                    const activeDaysCount = dayRawIds.filter(Boolean).length;
+                    showToast(`新しい課題パック「${title}」（全${activeDaysCount}日分・延べ${totalIdsCount}問）を保存しました！📝`);
+                }
+                resetAssignmentForm();
             } catch (err) {
                 console.error(err);
-                showToast("設定の保存に失敗しました");
+                alert("課題パックの保存に失敗しました。Firestoreのルールで assignments コレクションの書き込みが許可されているか確認してください。");
             }
         };
 
-        window.handleWeeklyBannerAction = function() {
-            const panel = document.getElementById('weekly-stages-panel');
+        window.resetAssignmentForm = function() {
+            const docIdEl = document.getElementById('weekly-doc-id');
+            if (docIdEl) docIdEl.value = "";
+            const activeEl = document.getElementById('weekly-active');
+            if (activeEl) activeEl.checked = true;
+            const titleEl = document.getElementById('weekly-title');
+            if (titleEl) titleEl.value = "";
+            for (let i = 1; i <= 7; i++) {
+                const el = document.getElementById(`weekly-day-${i}`);
+                if (el) el.value = "";
+            }
+            const heading = document.getElementById('weekly-form-heading');
+            if (heading) heading.innerHTML = `<i data-lucide="pen-tool" class="text-orange-500 w-5 h-5"></i><span>📝 新しい課題パックを作成・配信</span>`;
+            const submitBtn = document.getElementById('weekly-submit-btn');
+            if (submitBtn) submitBtn.innerHTML = `<i data-lucide="send" class="w-4 h-4"></i><span>新しい課題パックとして保存・配信する</span>`;
+            const cancelBtn = document.getElementById('weekly-cancel-edit-btn');
+            if (cancelBtn) cancelBtn.classList.add('hidden');
+            lucide.createIcons();
+        };
+
+        window.editAssignment = function(docId) {
+            const target = getAllAssignmentsCombined().find(a => a.docId === docId);
+            if (!target) return;
+            document.getElementById('weekly-doc-id').value = target.docId;
+            document.getElementById('weekly-active').checked = !!target.active;
+            document.getElementById('weekly-title').value = target.title || "";
+            for (let i = 1; i <= 7; i++) {
+                const el = document.getElementById(`weekly-day-${i}`);
+                if (el) el.value = (target.dayRawIds && target.dayRawIds[i - 1]) ? target.dayRawIds[i - 1] : "";
+            }
+            const heading = document.getElementById('weekly-form-heading');
+            if (heading) heading.innerHTML = `<i data-lucide="edit-3" class="text-sky-500 w-5 h-5"></i><span>✏️ 課題パックを編集中</span>`;
+            const submitBtn = document.getElementById('weekly-submit-btn');
+            if (submitBtn) submitBtn.innerHTML = `<i data-lucide="save" class="w-4 h-4"></i><span>この課題パックの変更を保存する</span>`;
+            const cancelBtn = document.getElementById('weekly-cancel-edit-btn');
+            if (cancelBtn) cancelBtn.classList.remove('hidden');
+            document.getElementById('weekly-title').focus();
+            lucide.createIcons();
+            showToast(`「${target.title}」を編集フォームに読み込みました`);
+        };
+
+        window.toggleAssignmentActive = async function(docId, currentActive) {
+            const newActive = !currentActive;
+            try {
+                if (docId === "__LEGACY__") {
+                    await updateDoc(doc(db, 'settings', 'weekly_assignment'), { active: newActive });
+                } else {
+                    await updateDoc(doc(db, 'assignments', docId), { active: newActive, updatedAt: new Date().toISOString() });
+                }
+                showToast(newActive ? "生徒画面に【公開ON】にしました🟢" : "【アーカイブ（非表示）】にしました📦 ※成績データは保持されます");
+            } catch (err) {
+                console.error(err);
+                showToast("表示状態の切り替えに失敗しました");
+            }
+        };
+
+        window.viewAssignmentReport = function(docId) {
+            switchAdminTab('history');
+            const selectEl = document.getElementById("admin-quest-filter");
+            if (selectEl) {
+                const val = `__PACK__:${docId}`;
+                if ([...selectEl.options].some(o => o.value === val)) {
+                    selectEl.value = val;
+                    updateAdminHistoryUI();
+                }
+            }
+        };
+
+        // ★生徒画面での各課題パックの開閉トグル
+        window.toggleStudentAssignmentPanel = function(docId) {
+            const panel = document.getElementById(`weekly-stages-panel-${docId}`);
+            const btnText = document.getElementById(`weekly-action-btn-text-${docId}`);
             if (!panel) return;
             panel.classList.toggle('hidden');
-            const btnText = document.getElementById('weekly-action-btn-text');
             if (btnText) {
                 btnText.textContent = panel.classList.contains('hidden') ? '課題ステージを開く' : '課題ステージを閉じる';
             }
@@ -737,8 +843,13 @@
             return shuffleArray([...rawQuestions]);
         }
 
-        window.startWeeklyDayCategoryStage = function(dayNum, catName) {
-            const { allStages } = getWeeklyDaysAndStages();
+        window.startWeeklyDayCategoryStage = function(assignmentDocId, dayNum, catName) {
+            const assignment = getAllAssignmentsCombined().find(a => a.docId === assignmentDocId);
+            if (!assignment) {
+                showToast("課題パックが見つかりません");
+                return;
+            }
+            const { allStages } = getAssignmentDaysAndStages(assignment);
             const targetStage = allStages.find(st => st.dayNum === Number(dayNum) && st.catName === catName);
             if (!targetStage || targetStage.questions.length === 0) {
                 showToast("このステージの問題データが見つかりません");
@@ -939,7 +1050,6 @@
 
             document.getElementById("quiz-current-num").textContent = quizState.currentIndex + 1; 
             
-            // ★修正③：readingモードでquestionが空欄のときは標準ガイド文（パターンA）を自動表示
             const qTextEl = document.getElementById("quiz-question-text");
             if (isReading) {
                 qTextEl.textContent = (q.question && q.question.trim() !== "")
@@ -954,7 +1064,6 @@
                 qTextEl.className = "text-sm md:text-base font-bold text-slate-500 mb-2";
             }
 
-            // ★修正②：readingモードのときは解説欄の「正解の英語を聞く」ボタンを隠す
             const expTtsBtn = document.getElementById("explanation-tts-btn");
             if (expTtsBtn) {
                 if (isReading) expTtsBtn.classList.add("hidden");
@@ -1170,7 +1279,6 @@
                 document.getElementById("finish-score").textContent = score;
                 document.getElementById("finish-total").textContent = total;
 
-                // ★修正①：個別コード（HK-...）は一切表示せず、シンプルに「👑 PERFECT!」のみ表示
                 const codeEl = document.getElementById("finish-clear-code");
                 const codeNoteEl = document.getElementById("finish-clear-code-note");
                 if (percentage === 100 && !quizState.isRetryWrong) {
@@ -1246,7 +1354,46 @@
         }
 
         function updateUI() {
+            const allAssignments = getAllAssignmentsCombined();
+
             if(isAdmin) { 
+                // ★管理画面：登録済み課題パック一覧（アーカイブ管理）を描画
+                const assignListEl = document.getElementById("admin-assignments-list");
+                if (assignListEl) {
+                    if (allAssignments.length === 0) {
+                        assignListEl.innerHTML = `<p class="text-slate-400 font-bold text-center py-6 text-xs bg-slate-50 rounded-2xl border-2 border-dashed border-slate-200">まだ課題パックが登録されていません。上のフォームから作成してください。</p>`;
+                    } else {
+                        assignListEl.innerHTML = allAssignments.map(a => {
+                            const { days, allStages } = getAssignmentDaysAndStages(a);
+                            const statusBadge = a.active
+                                ? `<span class="bg-emerald-100 text-emerald-700 border border-emerald-200 text-[10px] font-extrabold px-2 py-0.5 rounded-full">🟢 公開中</span>`
+                                : `<span class="bg-slate-200 text-slate-600 text-[10px] font-extrabold px-2 py-0.5 rounded-full">📦 アーカイブ</span>`;
+                            const toggleBtnClass = a.active
+                                ? "bg-slate-100 hover:bg-slate-200 text-slate-700"
+                                : "bg-emerald-500 hover:bg-emerald-600 text-white";
+                            const toggleBtnLabel = a.active ? "非表示にする" : "生徒に公開する";
+                            return `
+                                <div class="p-3.5 rounded-2xl border-2 ${a.active ? 'border-emerald-200 bg-emerald-50/30' : 'border-slate-100 bg-slate-50/70'} space-y-2">
+                                    <div class="flex items-start justify-between gap-2">
+                                        <div class="min-w-0">
+                                            <div class="flex items-center gap-1.5 mb-1">
+                                                ${statusBadge}
+                                                <span class="text-[10px] font-bold text-slate-400">${days.length}日分 / ${allStages.length}ステージ</span>
+                                            </div>
+                                            <p class="font-extrabold text-xs md:text-sm text-slate-800 truncate">${a.title}</p>
+                                        </div>
+                                    </div>
+                                    <div class="flex flex-wrap items-center gap-1.5 pt-1">
+                                        <button onclick="toggleAssignmentActive('${a.docId}', ${a.active})" class="${toggleBtnClass} text-[11px] font-extrabold px-2.5 py-1.5 rounded-xl transition-all active:scale-95">${toggleBtnLabel}</button>
+                                        <button onclick="editAssignment('${a.docId}')" class="bg-sky-100 hover:bg-sky-200 text-sky-700 text-[11px] font-extrabold px-2.5 py-1.5 rounded-xl transition-all active:scale-95">編集</button>
+                                        <button onclick="viewAssignmentReport('${a.docId}')" class="bg-amber-100 hover:bg-amber-200 text-amber-800 text-[11px] font-extrabold px-2.5 py-1.5 rounded-xl transition-all active:scale-95">📊 成績・CSVを見る</button>
+                                    </div>
+                                </div>
+                            `;
+                        }).join("");
+                    }
+                }
+
                 document.getElementById("admin-categories-list").innerHTML = localCategories.map((cat, index) => { 
                     const isFirst = index === 0; const isLast = index === localCategories.length - 1;
                     return `
@@ -1272,7 +1419,7 @@
                 } else {
                     const groupedQs = {};
                     localQuestions.forEach(q => { const sub = q.sub_category || "未分類"; if(!groupedQs[sub]) groupedQs[sub] = []; groupedQs[sub].push(q); });
-                   const sortedKeys = Object.keys(groupedQs).sort((a, b) => a.localeCompare(b, 'ja', { numeric: true }));
+                    const sortedKeys = Object.keys(groupedQs).sort((a, b) => a.localeCompare(b, 'ja', { numeric: true }));
                     previewContainer.innerHTML = sortedKeys.map(subCat => {
                         const qs = groupedQs[subCat];
                         qs.sort((a, b) => { const idA = parseInt(a.id, 10) || 0; const idB = parseInt(b.id, 10) || 0; return idA - idB; });
@@ -1303,82 +1450,122 @@
                 document.getElementById("student-daily-quest-area").classList.remove("hidden");
                 document.getElementById("student-daily-quest-area").classList.add("flex");
                 
-                const weeklyArea = document.getElementById("student-weekly-assignment-area");
-                const { days, allStages } = getWeeklyDaysAndStages();
+                // ★生徒画面：公開中（active === true）のすべての課題パックを描画（最新だけ開いた状態、他は折りたたみ）
+                const weeklyContainer = document.getElementById("student-weekly-assignments-container");
+                const activeAssignments = allAssignments.filter(a => a.active);
+                const validActiveCards = activeAssignments
+                    .map(a => ({ assignment: a, parsed: getAssignmentDaysAndStages(a) }))
+                    .filter(item => item.parsed.allStages.length > 0);
 
-                if (weeklyAssignment.active && allStages.length > 0) {
-                    weeklyArea.classList.remove("hidden");
-                    weeklyArea.classList.add("flex");
+                if (validActiveCards.length > 0) {
+                    weeklyContainer.classList.remove("hidden");
+                    weeklyContainer.innerHTML = validActiveCards.map((item, idx) => {
+                        const a = item.assignment;
+                        const { days, allStages } = item.parsed;
+                        const isNewest = (idx === 0);
+                        let clearedStagesCount = 0;
 
-                    const statusBadge = document.getElementById("weekly-assignment-status-badge");
-                    const masterBanner = document.getElementById("weekly-master-code-banner");
-                    const stagesGrid = document.getElementById("weekly-stages-grid");
+                        const daysHtml = days.map(dayObj => {
+                            let dayClearedCount = 0;
+                            const buttonsHtml = dayObj.stages.map(st => {
+                                const stStat = getStudentStageStatus(currentStudentId, st);
+                                if (stStat.cleared) {
+                                    clearedStagesCount++;
+                                    dayClearedCount++;
+                                }
 
-                    document.getElementById("weekly-assignment-title-display").textContent = `${weeklyAssignment.title}（全${days.length}日・${allStages.length}ステージ）`;
-                    let clearedStagesCount = 0;
+                                let badgeHtml = `<span class="bg-slate-100 text-slate-500 text-[11px] font-extrabold px-2.5 py-1 rounded-full">⚪️ 未挑戦</span>`;
+                                let borderClass = "border-slate-200 hover:border-orange-400 bg-white";
+                                if (stStat.cleared) {
+                                    badgeHtml = `<span class="bg-amber-100 text-amber-700 border border-amber-300 text-[11px] font-extrabold px-2.5 py-1 rounded-full">👑 PERFECT! (${stStat.attempts}回)</span>`;
+                                    borderClass = "border-amber-400 bg-amber-50/50";
+                                } else if (stStat.maxScore !== null) {
+                                    badgeHtml = `<span class="bg-rose-100 text-rose-600 border border-rose-200 text-[11px] font-extrabold px-2.5 py-1 rounded-full">🔥 最高 ${stStat.maxScore}/${stStat.total} (${stStat.attempts}回)</span>`;
+                                }
 
-                    stagesGrid.innerHTML = days.map(dayObj => {
-                        let dayClearedCount = 0;
-                        const buttonsHtml = dayObj.stages.map(st => {
-                            const stStat = getStudentStageStatus(currentStudentId, st);
-                            if (stStat.cleared) {
-                                clearedStagesCount++;
-                                dayClearedCount++;
-                            }
+                                return `
+                                    <button onclick="startWeeklyDayCategoryStage('${a.docId}', ${st.dayNum}, '${st.catName.replace(/'/g, "\\'")}')" class="p-3.5 md:p-4 rounded-2xl border-2 ${borderClass} shadow-sm hover:shadow-md transition-all active:scale-[0.98] flex items-center justify-between text-left gap-3">
+                                        <div class="min-w-0">
+                                            <p class="text-[10px] font-extrabold text-orange-600">Day ${st.dayNum} ステージ（全${st.scoredQuestions}問）</p>
+                                            <p class="text-sm md:text-base font-extrabold text-slate-800 truncate mt-0.5">${st.catName}</p>
+                                        </div>
+                                        <div class="flex-shrink-0">${badgeHtml}</div>
+                                    </button>
+                                `;
+                            }).join("");
 
-                            let badgeHtml = `<span class="bg-slate-100 text-slate-500 text-[11px] font-extrabold px-2.5 py-1 rounded-full">⚪️ 未挑戦</span>`;
-                            let borderClass = "border-slate-200 hover:border-orange-400 bg-white";
-                            if (stStat.cleared) {
-                                badgeHtml = `<span class="bg-amber-100 text-amber-700 border border-amber-300 text-[11px] font-extrabold px-2.5 py-1 rounded-full">👑 PERFECT! (${stStat.attempts}回)</span>`;
-                                borderClass = "border-amber-400 bg-amber-50/50";
-                            } else if (stStat.maxScore !== null) {
-                                badgeHtml = `<span class="bg-rose-100 text-rose-600 border border-rose-200 text-[11px] font-extrabold px-2.5 py-1 rounded-full">🔥 最高 ${stStat.maxScore}/${stStat.total} (${stStat.attempts}回)</span>`;
-                            }
+                            const isDayAllCleared = dayClearedCount === dayObj.stages.length;
+                            const dayHeaderBadge = isDayAllCleared
+                                ? `<span class="bg-amber-400 text-slate-900 text-[11px] font-extrabold px-3 py-0.5 rounded-full">👑 Day ${dayObj.dayNum} コンプリート!</span>`
+                                : `<span class="bg-slate-200 text-slate-600 text-[11px] font-extrabold px-3 py-0.5 rounded-full">${dayClearedCount} / ${dayObj.stages.length} クリア</span>`;
 
                             return `
-                                <button onclick="startWeeklyDayCategoryStage(${st.dayNum}, '${st.catName.replace(/'/g, "\\'")}')" class="p-3.5 md:p-4 rounded-2xl border-2 ${borderClass} shadow-sm hover:shadow-md transition-all active:scale-[0.98] flex items-center justify-between text-left gap-3">
-                                    <div class="min-w-0">
-                                        <p class="text-[10px] font-extrabold text-orange-600">Day ${st.dayNum} ステージ（全${st.scoredQuestions}問）</p>
-                                        <p class="text-sm md:text-base font-extrabold text-slate-800 truncate mt-0.5">${st.catName}</p>
+                                <div class="bg-white rounded-3xl p-4 border-2 ${isDayAllCleared ? 'border-amber-300' : 'border-orange-100'} shadow-sm space-y-3">
+                                    <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+                                        <div class="flex items-center gap-2">
+                                            <span class="bg-gradient-to-r from-amber-500 to-orange-500 text-white text-xs font-extrabold px-3.5 py-1 rounded-xl shadow-sm">Day ${dayObj.dayNum}</span>
+                                            <span class="text-xs font-bold text-slate-500">全 ${dayObj.stages.length} カテゴリ</span>
+                                        </div>
+                                        ${dayHeaderBadge}
                                     </div>
-                                    <div class="flex-shrink-0">${badgeHtml}</div>
-                                </button>
+                                    <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                                        ${buttonsHtml}
+                                    </div>
+                                </div>
                             `;
                         }).join("");
 
-                        const isDayAllCleared = dayClearedCount === dayObj.stages.length;
-                        const dayHeaderBadge = isDayAllCleared
-                            ? `<span class="bg-amber-400 text-slate-900 text-[11px] font-extrabold px-3 py-0.5 rounded-full">👑 Day ${dayObj.dayNum} コンプリート!</span>`
-                            : `<span class="bg-slate-200 text-slate-600 text-[11px] font-extrabold px-3 py-0.5 rounded-full">${dayClearedCount} / ${dayObj.stages.length} クリア</span>`;
+                        const isAllCleared = (clearedStagesCount === allStages.length && allStages.length > 0);
+                        const masterCode = isAllCleared ? generateWeeklyMasterCode(currentStudentId, a.title, allStages.length) : "";
+                        const headerGradient = isNewest
+                            ? "from-amber-500 via-orange-500 to-rose-500"
+                            : "from-slate-600 via-slate-700 to-slate-800";
+                        const cardBorder = isNewest ? "border-amber-300" : "border-slate-300";
 
                         return `
-                            <div class="bg-white rounded-3xl p-4 border-2 ${isDayAllCleared ? 'border-amber-300' : 'border-orange-100'} shadow-sm space-y-3">
-                                <div class="flex items-center justify-between border-b border-slate-100 pb-2">
-                                    <div class="flex items-center gap-2">
-                                        <span class="bg-gradient-to-r from-amber-500 to-orange-500 text-white text-xs font-extrabold px-3.5 py-1 rounded-xl shadow-sm">Day ${dayObj.dayNum}</span>
-                                        <span class="text-xs font-bold text-slate-500">全 ${dayObj.stages.length} カテゴリ</span>
+                            <div class="bg-white rounded-4xl shadow-lg border-4 ${cardBorder} overflow-hidden flex flex-col">
+                                <div class="bg-gradient-to-r ${headerGradient} p-5 md:p-7 relative overflow-hidden flex flex-col sm:flex-row items-center justify-between gap-4">
+                                    <div class="absolute -top-10 -right-10 w-32 h-32 bg-white rounded-full opacity-15 blur-2xl pointer-events-none"></div>
+                                    <div class="relative z-10 flex items-center gap-4 text-white w-full sm:w-auto">
+                                        <span class="text-3xl md:text-4xl ${isNewest ? 'animate-float' : ''} drop-shadow-md">${isAllCleared ? '👑' : '📝'}</span>
+                                        <div>
+                                            <div class="flex flex-wrap items-center gap-2 mb-1">
+                                                <span class="bg-white/25 text-white text-[10px] md:text-xs font-extrabold px-2.5 py-0.5 rounded-full tracking-wider">${isNewest ? 'LATEST MISSION' : 'PAST / OTHER MISSION'}</span>
+                                                <span class="bg-slate-900/30 text-white text-[11px] font-extrabold px-3 py-0.5 rounded-full">進捗: ${clearedStagesCount} / ${allStages.length} ボタン満点</span>
+                                            </div>
+                                            <h3 class="text-lg md:text-2xl font-extrabold">${a.title}（全${days.length}日・${allStages.length}ステージ）</h3>
+                                            <p class="text-xs font-bold text-white/90 mt-1">すべてのボタンを満点（👑PERFECT）にすると、提出用マスターコードが出現します！</p>
+                                        </div>
                                     </div>
-                                    ${dayHeaderBadge}
+                                    <button onclick="toggleStudentAssignmentPanel('${a.docId}')" class="relative z-10 w-full sm:w-auto bg-white ${isNewest ? 'text-orange-600 hover:bg-amber-50' : 'text-slate-700 hover:bg-slate-100'} font-extrabold py-3 px-5 rounded-2xl shadow-lg active:scale-95 transition-all flex items-center justify-center gap-2 text-sm flex-shrink-0 mt-2 sm:mt-0">
+                                        <i data-lucide="layers" class="w-4 h-4"></i><span id="weekly-action-btn-text-${a.docId}">${isNewest ? '課題ステージを閉じる' : '課題ステージを開く'}</span>
+                                    </button>
                                 </div>
-                                <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
-                                    ${buttonsHtml}
+
+                                ${isAllCleared ? `
+                                    <div class="bg-amber-50 border-b-2 border-amber-200 p-4 md:p-5 text-center animate-fade-in">
+                                        <p class="text-xs md:text-sm font-extrabold text-amber-800 mb-1">🎉 全ステージ満点コンプリート達成！B4プリント記入用 マスターコード 🎉</p>
+                                        <div class="inline-block text-2xl md:text-3xl font-extrabold text-slate-800 tracking-widest font-mono bg-white py-2 px-6 rounded-2xl border-2 border-amber-400 shadow-sm my-1">${masterCode}</div>
+                                        <p class="text-[11px] text-amber-700 font-bold mt-1">※このマスターコードをB4プリントの所定欄に記入して提出しよう！</p>
+                                    </div>
+                                ` : ''}
+
+                                <div id="weekly-stages-panel-${a.docId}" class="${isNewest ? '' : 'hidden'} p-4 md:p-6 bg-amber-50/40 space-y-4">
+                                    <div class="flex flex-wrap items-center justify-between gap-2">
+                                        <p class="text-xs md:text-sm font-extrabold text-slate-700 flex items-center gap-1.5">
+                                            <i data-lucide="flag" class="w-4 h-4 text-orange-500"></i>
+                                            <span>Day別 課題ステージ一覧（ボタンを押してスタート！）</span>
+                                        </p>
+                                        <span class="text-[11px] font-bold text-slate-500">※すべてのボタンを👑PERFECTにするとマスターコード解禁</span>
+                                    </div>
+                                    <div class="space-y-4">${daysHtml}</div>
                                 </div>
                             </div>
                         `;
                     }).join("");
-
-                    statusBadge.textContent = `進捗: ${clearedStagesCount} / ${allStages.length} ボタン満点`;
-                    statusBadge.classList.remove("hidden");
-
-                    if (clearedStagesCount === allStages.length && allStages.length > 0) {
-                        masterBanner.classList.remove("hidden");
-                        document.getElementById("weekly-master-code-display").textContent = generateWeeklyMasterCode(currentStudentId, weeklyAssignment.title, allStages.length);
-                    } else {
-                        masterBanner.classList.add("hidden");
-                    }
                 } else {
-                    weeklyArea.classList.add("hidden");
-                    weeklyArea.classList.remove("flex");
+                    weeklyContainer.classList.add("hidden");
+                    weeklyContainer.innerHTML = "";
                 }
 
                 const myHistory = localHistory.filter(h => h.studentId === currentStudentId);
@@ -1457,13 +1644,16 @@
             const currentVal = selectEl.value || "ALL";
             const questSet = new Set();
             localHistory.forEach(h => { if (h.quest) questSet.add(h.quest); });
-            const quests = Array.from(questSet).sort();
+            const quests = Array.from(questSet).sort((a, b) => a.localeCompare(b, 'ja', { numeric: true }));
 
-            const { allStages } = getWeeklyDaysAndStages();
-            const packOption = allStages.length > 0 ? `<option value="__WEEKLY_PACK__">🌟 [今週の課題パック総合] ${weeklyAssignment.title}</option>` : "";
+            const allAssignments = getAllAssignmentsCombined();
+            const packOptions = allAssignments.map(a => {
+                const statusTag = a.active ? "公開中" : "アーカイブ";
+                return `<option value="__PACK__:${a.docId}">🌟 [${statusTag}] ${a.title.replace(/"/g, '&quot;')}</option>`;
+            }).join("");
 
             selectEl.innerHTML = `<option value="ALL">すべてのクエスト（総合）</option>` +
-                packOption +
+                packOptions +
                 quests.map(q => `<option value="${q.replace(/"/g, '&quot;')}">${q}</option>`).join("");
             if ([...selectEl.options].some(o => o.value === currentVal)) {
                 selectEl.value = currentVal;
@@ -1477,8 +1667,14 @@
 
             const filterQuest = document.getElementById("admin-quest-filter")?.value || "ALL";
 
-            if (filterQuest === "__WEEKLY_PACK__") {
-                const { allStages } = getWeeklyDaysAndStages();
+            if (filterQuest.startsWith("__PACK__:")) {
+                const targetDocId = filterQuest.replace("__PACK__:", "");
+                const targetAssignment = getAllAssignmentsCombined().find(a => a.docId === targetDocId);
+                if (!targetAssignment) {
+                    container.innerHTML = `<p class="text-slate-400 font-bold text-center py-6 text-sm bg-slate-50 rounded-2xl border-2 border-dashed border-slate-200">選択された課題パックが見つかりません。</p>`;
+                    return;
+                }
+                const { allStages } = getAssignmentDaysAndStages(targetAssignment);
                 const allStudentIds = [...new Set(localHistory.map(h => h.studentId).filter(Boolean))];
                 const studentPackArr = allStudentIds.map(sid => {
                     let clearedCount = 0;
@@ -1493,12 +1689,12 @@
                         return { label: st.shortLabel, ...stat };
                     });
                     const allCleared = allStages.length > 0 && clearedCount === allStages.length;
-                    const masterCode = allCleared ? generateWeeklyMasterCode(sid, weeklyAssignment.title, allStages.length) : "未達成";
+                    const masterCode = allCleared ? generateWeeklyMasterCode(sid, targetAssignment.title, allStages.length) : "未達成";
                     return { id: sid, clearedCount, totalStages: allStages.length, allCleared, masterCode, totalAttempts, lastDate, stageDetails };
                 }).filter(s => s.totalAttempts > 0);
 
                 if (studentPackArr.length === 0) {
-                    container.innerHTML = `<p class="text-slate-400 font-bold text-center py-6 text-sm bg-slate-50 rounded-2xl border-2 border-dashed border-slate-200">今週の課題パックの学習記録がまだありません。</p>`;
+                    container.innerHTML = `<p class="text-slate-400 font-bold text-center py-6 text-sm bg-slate-50 rounded-2xl border-2 border-dashed border-slate-200">「${targetAssignment.title}」の学習記録がまだありません。</p>`;
                     return;
                 }
 
@@ -1617,14 +1813,18 @@
         window.exportQuestReportCSV = function() {
             const filterQuest = document.getElementById("admin-quest-filter")?.value || "ALL";
 
-            if (filterQuest === "__WEEKLY_PACK__") {
-                const { allStages } = getWeeklyDaysAndStages();
+            if (filterQuest.startsWith("__PACK__:")) {
+                const targetDocId = filterQuest.replace("__PACK__:", "");
+                const targetAssignment = getAllAssignmentsCombined().find(a => a.docId === targetDocId);
+                if (!targetAssignment) { showToast("課題パックが見つかりません"); return; }
+
+                const { allStages } = getAssignmentDaysAndStages(targetAssignment);
                 const allStudentIds = [...new Set(localHistory.map(h => h.studentId).filter(Boolean))].sort((a, b) => String(a).localeCompare(String(b), undefined, { numeric: true }));
                 const rows = [];
                 allStudentIds.forEach(sid => {
                     let clearedCount = 0;
                     let totalAttempts = 0;
-                    const rowObj = { "生徒ID": sid, "課題パック名": weeklyAssignment.title };
+                    const rowObj = { "生徒ID": sid, "課題パック名": targetAssignment.title };
                     allStages.forEach(st => {
                         const stat = getStudentStageStatus(sid, st);
                         if (stat.cleared) clearedCount++;
@@ -1635,7 +1835,7 @@
                     const allCleared = allStages.length > 0 && clearedCount === allStages.length;
                     rowObj["クリア済ボタン数"] = `${clearedCount}/${allStages.length}`;
                     rowObj["全コンプリート"] = allCleared ? "達成" : "未達成";
-                    rowObj["B4記入用マスターコード"] = allCleared ? generateWeeklyMasterCode(sid, weeklyAssignment.title, allStages.length) : "未発行";
+                    rowObj["B4記入用マスターコード"] = allCleared ? generateWeeklyMasterCode(sid, targetAssignment.title, allStages.length) : "未発行";
                     rowObj["総挑戦回数"] = totalAttempts;
                     rows.push(rowObj);
                 });
@@ -1646,7 +1846,8 @@
                 const url = URL.createObjectURL(blob);
                 const a = document.createElement("a");
                 a.href = url;
-                a.download = `課題パック成績_${weeklyAssignment.title}.csv`;
+                const safeTitle = targetAssignment.title.replace(/[\\/:*?"<>|]/g, "_");
+                a.download = `課題パック成績_${safeTitle}.csv`;
                 document.body.appendChild(a); a.click(); document.body.removeChild(a);
                 URL.revokeObjectURL(url);
                 showToast("課題パック成績CSVをダウンロードしました📥");
