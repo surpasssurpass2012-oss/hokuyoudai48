@@ -91,10 +91,16 @@
         <section id="view-student" class="hidden space-y-5 md:space-y-6 w-full max-w-5xl mx-auto">
             <div class="bg-white p-4 md:p-8 rounded-4xl shadow-sm border-4 border-yellow-100/70 flex flex-col md:flex-row md:items-center justify-between gap-4 relative overflow-hidden"><div class="flex items-center gap-3 md:gap-5 relative z-10 min-w-0"><span class="text-4xl md:text-5xl animate-float flex-shrink-0">🦉</span><div class="min-w-0"><p class="text-sm md:text-base text-slate-500 mt-1 font-bold leading-snug">ルディ先生と一緒に、今日も楽しくミッションをクリアしよう！✨</p></div></div></div>
             
+            <!-- ★iPhone等での読み込み待ち表示バナー（読み込み完了前に0問と誤表示しないための安全装置） -->
+            <div id="student-loading-banner" class="hidden bg-sky-50 border-2 border-sky-200 rounded-3xl p-4 flex items-center justify-center gap-3 text-sky-700 animate-fade-in">
+                <i data-lucide="loader-2" class="w-5 h-5 animate-spin flex-shrink-0"></i>
+                <span class="text-xs md:text-sm font-extrabold">あなたの学習データと課題を読み込んでいます…少し待ってね！</span>
+            </div>
+
             <div id="student-stats-area" class="hidden bg-white p-4 rounded-3xl shadow-sm border-2 border-slate-100 flex justify-around items-center">
-                <div class="text-center"><p class="text-xs text-slate-400 font-bold mb-1">🔥 これまで解いた問題</p><p class="text-2xl font-extrabold text-sky-500"><span id="student-stat-total">0</span><span class="text-sm ml-1 text-slate-500">問</span></p></div>
+                <div class="text-center"><p class="text-xs text-slate-400 font-bold mb-1">🔥 これまで解いた問題</p><p class="text-2xl font-extrabold text-sky-500"><span id="student-stat-total">...</span><span class="text-sm ml-1 text-slate-500">問</span></p></div>
                 <div class="h-10 w-0.5 bg-slate-100"></div>
-                <div class="text-center"><p class="text-xs text-slate-400 font-bold mb-1">⭐️ 全体の平均正答率</p><p class="text-2xl font-extrabold text-emerald-500"><span id="student-stat-avg">0</span><span class="text-sm ml-1 text-slate-500">%</span></p></div>
+                <div class="text-center"><p class="text-xs text-slate-400 font-bold mb-1">⭐️ 全体の平均正答率</p><p class="text-2xl font-extrabold text-emerald-500"><span id="student-stat-avg">...</span><span class="text-sm ml-1 text-slate-500">%</span></p></div>
             </div>
 
             <!-- ★公開中の提出課題一覧（複数週の同時配信に対応：最新だけ展開、他は折りたたみ式） -->
@@ -276,63 +282,85 @@
             <button onclick="closeQuiz()" class="w-full bg-slate-800 hover:bg-slate-700 text-white font-extrabold py-4 px-6 rounded-2xl shadow-md active:scale-[0.97] transition-all">ホーム（課題ステージ一覧）にもどる</button>
         </section>
 
-        <!-- ================= ★ タブ式管理者用画面 ★ ================= -->
+        <!-- ================= ★ タブ式管理者用画面（高速軽量版） ★ ================= -->
         <section id="view-admin" class="hidden w-full max-w-5xl mx-auto">
             <div class="bg-slate-800 text-white p-5 md:p-6 rounded-4xl shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-4 relative overflow-hidden mb-6">
                 <div class="flex items-center gap-3.5 relative z-10 min-w-0">
                     <div class="bg-amber-400 text-slate-900 p-2.5 rounded-2xl shadow-md rotate-[-3deg] flex-shrink-0"><i data-lucide="sliders" class="w-6 h-6"></i></div>
-                    <div class="min-w-0"><h2 class="text-lg md:text-xl font-extrabold tracking-wide truncate">管理室</h2><p class="text-[10px] md:text-xs text-slate-300 mt-1 font-bold">複数週の課題アーカイブ管理・課題別CSV出力・スプレッドシート連携</p></div>
+                    <div class="min-w-0"><h2 class="text-lg md:text-xl font-extrabold tracking-wide truncate">管理室（高速軽量モード）</h2><p class="text-[10px] md:text-xs text-slate-300 mt-1 font-bold">複数週の課題アーカイブ管理・必要なときだけ成績取得＆CSV出力</p></div>
                 </div>
             </div>
 
             <div class="flex space-x-2 border-b-4 border-slate-200 pb-0 mb-6 overflow-x-auto custom-scrollbar pt-2 px-1">
-                <button onclick="switchAdminTab('history')" id="tab-btn-history" class="px-5 py-3.5 rounded-t-2xl font-extrabold text-sm whitespace-nowrap transition-all bg-sky-100 text-sky-700 hover:bg-sky-200">
-                    <i data-lucide="users" class="inline w-4 h-4 mb-0.5 mr-1"></i> クラス成績表・課題CSV出力
+                <button onclick="switchAdminTab('settings')" id="tab-btn-settings" class="px-5 py-3.5 rounded-t-2xl font-extrabold text-sm whitespace-nowrap transition-all bg-slate-800 text-white hover:bg-slate-700">
+                    <i data-lucide="settings" class="inline w-4 h-4 mb-0.5 mr-1"></i> 課題配信・データ連携設定
+                </button>
+                <button onclick="switchAdminTab('history')" id="tab-btn-history" class="px-5 py-3.5 rounded-t-2xl font-extrabold text-sm whitespace-nowrap transition-all bg-white text-slate-500 hover:bg-slate-100">
+                    <i data-lucide="file-spreadsheet" class="inline w-4 h-4 mb-0.5 mr-1"></i> 成績CSV出力・個別確認
                 </button>
                 <button onclick="switchAdminTab('questions')" id="tab-btn-questions" class="px-5 py-3.5 rounded-t-2xl font-extrabold text-sm whitespace-nowrap transition-all bg-white text-slate-500 hover:bg-slate-100">
-                    <i data-lucide="pie-chart" class="inline w-4 h-4 mb-0.5 mr-1"></i> 問題・正答率
-                </button>
-                <button onclick="switchAdminTab('settings')" id="tab-btn-settings" class="px-5 py-3.5 rounded-t-2xl font-extrabold text-sm whitespace-nowrap transition-all bg-white text-slate-500 hover:bg-slate-100">
-                    <i data-lucide="settings" class="inline w-4 h-4 mb-0.5 mr-1"></i> 課題配信・データ連携設定
+                    <i data-lucide="book-open" class="inline w-4 h-4 mb-0.5 mr-1"></i> 収録問題一覧
                 </button>
             </div>
 
-            <!-- タブ1：クラス成績表 ＆ 課題別CSV出力 -->
-            <div id="tab-content-history" class="bg-white rounded-4xl shadow-sm border-4 border-slate-100 p-5 md:p-8 space-y-4">
-                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b-2 border-slate-100 pb-4 mb-4">
-                    <h3 class="text-base md:text-lg font-extrabold text-slate-800 flex items-center gap-2">
-                        <i data-lucide="users" class="text-sky-500 w-5 h-5"></i><span>クラス全体の学習成績表</span>
-                    </h3>
-                    <div class="flex flex-wrap items-center gap-2">
-                        <select id="admin-quest-filter" onchange="updateAdminHistoryUI()" class="px-3 py-2 rounded-xl border-2 border-slate-200 text-xs font-extrabold text-slate-700 bg-slate-50 focus:outline-none focus:border-sky-400 max-w-xs sm:max-w-md">
+            <!-- タブ1：成績CSV出力・個別確認（★オンデマンド読み込み方式：起動時は一切読み込まないため爆速） -->
+            <div id="tab-content-history" class="hidden bg-white rounded-4xl shadow-sm border-4 border-slate-100 p-5 md:p-8 space-y-5">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b-2 border-slate-100 pb-4">
+                    <div>
+                        <h3 class="text-base md:text-lg font-extrabold text-slate-800 flex items-center gap-2">
+                            <i data-lucide="file-spreadsheet" class="text-sky-500 w-5 h-5"></i><span>成績CSV出力・生徒別チェック</span>
+                        </h3>
+                        <p id="admin-history-status" class="text-xs font-bold text-slate-400 mt-1">※高速化のため、成績データは必要なときだけ読み込みます（データ自体は安全に保存されています）。</p>
+                    </div>
+                    <button id="admin-load-history-btn" onclick="loadAdminHistoryOnDemand()" class="bg-sky-500 hover:bg-sky-600 text-white font-extrabold px-5 py-3 rounded-2xl shadow-md active:scale-95 transition-all flex items-center justify-center gap-2 text-xs md:text-sm flex-shrink-0">
+                        <i data-lucide="refresh-cw" class="w-4 h-4"></i><span>最新の成績データを読み込む</span>
+                    </button>
+                </div>
+
+                <div class="bg-emerald-50/70 border-2 border-emerald-200 rounded-3xl p-4 md:p-5 space-y-3">
+                    <p class="text-xs font-extrabold text-emerald-800 flex items-center gap-1.5">
+                        <i data-lucide="download" class="w-4 h-4"></i>
+                        <span>課題パック・クエスト別の成績CSVダウンロード（Excel評価用）</span>
+                    </p>
+                    <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+                        <select id="admin-quest-filter" onchange="renderAdminHistorySummary()" class="flex-1 px-3.5 py-2.5 rounded-xl border-2 border-emerald-200 text-xs font-extrabold text-slate-700 bg-white focus:outline-none focus:border-emerald-500">
                             <option value="ALL">すべてのクエスト（総合）</option>
                         </select>
-                        <button onclick="exportQuestReportCSV()" class="bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold px-4 py-2 rounded-xl shadow-sm active:scale-95 transition-all flex items-center gap-1.5 text-xs">
-                            <i data-lucide="download" class="w-4 h-4"></i><span>表示中の成績をCSV出力</span>
+                        <button onclick="exportQuestReportCSV()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold px-5 py-2.5 rounded-xl shadow-sm active:scale-95 transition-all flex items-center justify-center gap-1.5 text-xs flex-shrink-0">
+                            <i data-lucide="file-down" class="w-4 h-4"></i><span>選択中の成績をCSV出力</span>
                         </button>
                     </div>
                 </div>
-                <div class="flex items-center gap-2 mb-4 bg-slate-50 p-2 rounded-xl text-xs font-bold text-slate-500 overflow-x-auto custom-scrollbar">
-                    <span class="mr-1 whitespace-nowrap"><i data-lucide="arrow-up-down" class="inline w-3 h-3 mb-0.5"></i> 並べ替え:</span>
-                    <button onclick="setStudentSort('id')" id="sort-btn-id" class="whitespace-nowrap px-3 py-1.5 rounded-lg bg-white border border-slate-200 shadow-sm hover:bg-sky-50 transition-colors">生徒ID順（名簿順）</button>
-                    <button onclick="setStudentSort('totalQs')" id="sort-btn-totalQs" class="whitespace-nowrap px-3 py-1.5 rounded-lg bg-white border border-slate-200 shadow-sm hover:bg-sky-50 transition-colors">問題数・回数順</button>
-                    <button onclick="setStudentSort('avg')" id="sort-btn-avg" class="whitespace-nowrap px-3 py-1.5 rounded-lg bg-white border border-slate-200 shadow-sm hover:bg-sky-50 transition-colors">正答率・最高点順</button>
-                    <button onclick="setStudentSort('date')" id="sort-btn-date" class="whitespace-nowrap px-3 py-1.5 rounded-lg bg-sky-500 text-white font-extrabold shadow-sm transition-colors">最近学習した順</button>
+
+                <!-- 生徒ID検索ボックス（特定の生徒の記録をサッと確認したいとき用） -->
+                <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 bg-slate-50 p-3 rounded-2xl border border-slate-200">
+                    <div class="relative flex-1">
+                        <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400"><i data-lucide="search" class="w-4 h-4"></i></span>
+                        <input type="text" id="admin-student-search" oninput="renderAdminHistorySummary()" placeholder="生徒IDで絞り込み（例: 1901）" class="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-700 focus:outline-none focus:border-sky-400">
+                    </div>
+                    <div class="flex items-center gap-1.5 text-xs font-bold text-slate-500 overflow-x-auto">
+                        <button onclick="setStudentSort('id')" id="sort-btn-id" class="whitespace-nowrap px-3 py-1.5 rounded-lg bg-sky-500 text-white font-extrabold shadow-sm transition-colors">生徒ID順</button>
+                        <button onclick="setStudentSort('date')" id="sort-btn-date" class="whitespace-nowrap px-3 py-1.5 rounded-lg bg-white text-slate-600 border border-slate-200 shadow-sm hover:bg-sky-50 transition-colors">最近学習した順</button>
+                    </div>
                 </div>
-                <div id="admin-students-accordion" class="space-y-3 max-h-[600px] overflow-y-auto pr-2 custom-scrollbar"></div>
+
+                <div id="admin-students-accordion" class="space-y-2 max-h-[520px] overflow-y-auto pr-1 custom-scrollbar"></div>
             </div>
 
-            <!-- タブ2：収録問題と正答率分析 -->
+            <!-- タブ2：収録問題一覧（正答率のリアルタイム計算を廃止し、タブを開いたときだけ軽量描画） -->
             <div id="tab-content-questions" class="hidden bg-white rounded-4xl shadow-sm border-4 border-slate-100 p-5 md:p-8 space-y-4">
-                <h3 class="text-base md:text-lg font-extrabold text-slate-800 flex items-center gap-2 border-b-2 border-slate-100 pb-3 mb-4">
-                    <i data-lucide="pie-chart" class="text-emerald-500 w-5 h-5"></i><span>収録問題と正答率分析 (クエスト別)</span>
-                </h3>
-                <p class="text-xs text-slate-400 font-bold mb-3">各クエストをクリックすると、中の問題ごとの「問題ID」「出題タイプ」「解かれた回数」「正答率」が確認できます。</p>
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b-2 border-slate-100 pb-3 mb-2">
+                    <h3 class="text-base md:text-lg font-extrabold text-slate-800 flex items-center gap-2">
+                        <i data-lucide="book-open" class="text-emerald-500 w-5 h-5"></i><span>収録問題一覧 (カテゴリ・クエスト別)</span>
+                    </h3>
+                    <span id="admin-questions-total-badge" class="text-xs font-extrabold text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-full self-start sm:self-auto">登録問題数: 0問</span>
+                </div>
+                <p class="text-xs text-slate-400 font-bold mb-3">各クエストをクリックすると、中の問題IDと内容を確認・個別削除できます（軽量化のためリアルタイム正答率計算は省略しています）。</p>
                 <div id="admin-questions-preview" class="space-y-3 max-h-[600px] overflow-y-auto pr-2 custom-scrollbar"></div>
             </div>
 
-            <!-- タブ3：設定・課題配信・データ連携 -->
-            <div id="tab-content-settings" class="hidden grid grid-cols-1 lg:grid-cols-2 gap-6 md:gap-8">
+            <!-- タブ3：設定・課題配信・データ連携（起動時にデフォルトで開く軽量タブ） -->
+            <div id="tab-content-settings" class="grid grid-cols-1 lg:grid-cols-2 gap-6 md:gap-8">
                 <div class="space-y-6">
                     <!-- ★課題パックの作成・編集フォーム（新規追加しても過去の課題は消えません） -->
                     <div class="bg-white rounded-4xl shadow-sm border-4 border-orange-200 p-5 md:p-6">
@@ -405,7 +433,7 @@
                             <i data-lucide="archive" class="text-amber-500 w-5 h-5"></i><span>📚 配信済み・過去の課題パック一覧（永久保存）</span>
                         </h3>
                         <p class="text-[11px] font-bold text-slate-500 mb-3 leading-relaxed">
-                            ※「表示OFF（アーカイブ）」にしてもデータと生徒の達成記録は消えません。長期欠席の生徒向けに後から「表示ON」に戻すことや、学期末に「成績を見る」からいつでも確認・CSV出力ができます。
+                            ※「表示OFF（アーカイブ）」にしてもデータと生徒の達成記録は消えません。長期欠席の生徒向けに後から「表示ON」に戻すことや、学期末に「成績・CSVを見る」からいつでも確認・出力ができます。
                         </p>
                         <div id="admin-assignments-list" class="space-y-2.5 max-h-[380px] overflow-y-auto pr-1 custom-scrollbar"></div>
                     </div>
@@ -447,19 +475,30 @@
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
         import { getAuth, GoogleAuthProvider, signInWithPopup, signInAnonymously, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { getFirestore, collection, doc, setDoc, getDoc, addDoc, updateDoc, deleteDoc, onSnapshot, getDocs, writeBatch } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import { getFirestore, collection, doc, setDoc, getDoc, addDoc, updateDoc, deleteDoc, onSnapshot, getDocs, writeBatch, query, where } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
         const firebaseConfig = { apiKey: "AIzaSyASh1lccxmKlJuzpEX5g3kdPDR7Dtn5x2U", authDomain: "hokuyoudai48.firebaseapp.com", projectId: "hokuyoudai48", storageBucket: "hokuyoudai48.firebasestorage.app", messagingSenderId: "655456364794", appId: "1:655456364794:web:c9136af779c8432c8b8143" };
         const app = initializeApp(firebaseConfig); const auth = getAuth(app); const db = getFirestore(app);
 
+        const STUDENT_ID_STORAGE_KEY = "es48_student_id";
+
         let currentUser = null; let isAdmin = false; let systemPasscode = ""; 
         let currentStudentId = ""; 
         let localCategories = []; let localQuestions = []; let localHistory = []; 
-        let localAssignments = []; // ★複数週の課題パックをすべて保持する配列（新しい順）
-        let legacyWeeklyAssignment = null; // ★旧バージョンで登録済みだった1件の引き継ぎ用
+        let localAssignments = [];
+        let legacyWeeklyAssignment = null;
         let sheetCsvUrl = "";
         let activeCategory = null;
-        let adminStudentSortMode = 'id'; 
+        let adminStudentSortMode = 'id';
+        let currentAdminTab = 'settings';
+
+        // ★読み込み状態管理フラグ（iPhoneでの「0問見え」防止＆管理画面オンデマンド読み込み）
+        let isStudentHistoryLoaded = false;
+        let isQuestionsLoaded = false;
+        let isAssignmentsLoaded = false;
+        let isAdminHistoryLoaded = false;
+        let isAdminHistoryLoading = false;
+        let unsubscribeFns = [];
 
         let quizState = { questions: [], fullQuestions: [], currentIndex: 0, score: 0, details: [], questName: "", isRetryWrong: false, lastHsjAnswer: "" };
         let countdownTimer = null;
@@ -468,7 +507,11 @@
         const urlParams = new URLSearchParams(window.location.search);
         if (urlParams.get('admin') === 'true') document.getElementById('admin-login-area').classList.remove('hidden');
 
-        // 課題パック（全Day・全カテゴリボタン）満点コンプリート時の「マスターコード」生成関数
+        function clearFirestoreListeners() {
+            unsubscribeFns.forEach(fn => { try { fn(); } catch (e) {} });
+            unsubscribeFns = [];
+        }
+
         function generateWeeklyMasterCode(studentId, title, stageCount) {
             const cleanId = String(studentId || "GUEST").trim();
             const numMatch = cleanId.match(/\d+/);
@@ -504,7 +547,6 @@
             return result;
         }
 
-        // ★全課題パック（新コレクション＋未移行の旧データがあればそれも安全に含める）を取得
         function getAllAssignmentsCombined() {
             const list = [...localAssignments];
             if (legacyWeeklyAssignment && legacyWeeklyAssignment.title) {
@@ -517,7 +559,6 @@
             return list;
         }
 
-        // ★指定された1つの課題パックから Day 1〜7 とカテゴリ別ステージを生成
         function getAssignmentDaysAndStages(assignment) {
             const daysResult = [];
             const allStagesFlat = [];
@@ -534,7 +575,7 @@
                 const dayQuestions = [];
                 ids.forEach(targetId => {
                     const found = localQuestions.find(q => String(q.id).trim() === String(targetId).trim());
-                    if (found && !dayQuestions.some(dq => dq.id === found.id)) {
+                    if (found && !dayQuestions.some(dq => String(dq.id) === String(found.id))) {
                         dayQuestions.push(found);
                     }
                 });
@@ -592,11 +633,43 @@
             return { cleared: isPerfect, maxScore, total, attempts: hist.length };
         }
 
+        // ★重複IDを除外して一意な問題リストを返すヘルパー
+        function deduplicateQuestionsById(questionsArr) {
+            const seen = new Set();
+            const result = [];
+            for (const q of questionsArr) {
+                const key = String(q.id || q.docId || "").trim();
+                if (!seen.has(key)) {
+                    seen.add(key);
+                    result.push(q);
+                }
+            }
+            return result;
+        }
+
         onAuthStateChanged(auth, async (user) => {
             currentUser = user;
+            clearFirestoreListeners();
+            localHistory = [];
+            isStudentHistoryLoaded = false;
+            isQuestionsLoaded = false;
+            isAssignmentsLoaded = false;
+            isAdminHistoryLoaded = false;
+
             if (user) {
                 if (user.isAnonymous) {
                     isAdmin = false;
+                    // ★iPhone等でリロードされた場合も localStorage から生徒IDを自動復元
+                    if (!currentStudentId) {
+                        const savedId = (localStorage.getItem(STUDENT_ID_STORAGE_KEY) || "").trim();
+                        if (savedId) {
+                            currentStudentId = savedId;
+                        } else {
+                            await signOut(auth);
+                            showLoginView();
+                            return;
+                        }
+                    }
                     showStudentView();
                     syncFirestoreData();
                 } else {
@@ -624,14 +697,54 @@
         }
 
         function syncFirestoreData() {
-            if (!currentUser) return; 
-            onSnapshot(collection(db, 'categories'), (snapshot) => { localCategories = []; snapshot.forEach(doc => { localCategories.push({ docId: doc.id, ...doc.data() }); }); localCategories.sort((a, b) => (a.order || 0) - (b.order || 0)); if (localCategories.length > 0 && !activeCategory) activeCategory = localCategories[0].docId; updateUI(); });
-            onSnapshot(collection(db, 'questions'), (snapshot) => { localQuestions = []; snapshot.forEach(doc => { localQuestions.push({ docId: doc.id, ...doc.data() }); }); updateUI(); updateQuestFilterDropdown(); updateAdminHistoryUI(); });
-            onSnapshot(collection(db, 'history'), (snapshot) => { localHistory = []; snapshot.forEach(doc => { localHistory.push({ docId: doc.id, ...doc.data() }); }); updateQuestFilterDropdown(); updateAdminHistoryUI(); if(!isAdmin) updateUI(); });
-            onSnapshot(doc(db, 'settings', 'passcode'), (docSnap) => { if (docSnap.exists()) { systemPasscode = docSnap.data().value; const passInput = document.getElementById('admin-passcode'); if(passInput && document.activeElement !== passInput) { passInput.value = systemPasscode; } } });
-            
-            // ★新しい複数課題コレクション（assignments）をリアルタイム監視
-            onSnapshot(collection(db, 'assignments'), (snapshot) => {
+            if (!currentUser) return;
+            clearFirestoreListeners();
+
+            // 1. カテゴリ
+            unsubscribeFns.push(onSnapshot(collection(db, 'categories'), (snapshot) => {
+                localCategories = [];
+                snapshot.forEach(docSnap => { localCategories.push({ docId: docSnap.id, ...docSnap.data() }); });
+                localCategories.sort((a, b) => (a.order || 0) - (b.order || 0));
+                if (localCategories.length > 0 && !activeCategory) activeCategory = localCategories[0].docId;
+                updateUI();
+            }));
+
+            // 2. 問題一覧
+            unsubscribeFns.push(onSnapshot(collection(db, 'questions'), (snapshot) => {
+                localQuestions = [];
+                snapshot.forEach(docSnap => { localQuestions.push({ docId: docSnap.id, ...docSnap.data() }); });
+                isQuestionsLoaded = true;
+                updateUI();
+                if (isAdmin && currentAdminTab === 'questions') renderAdminQuestionsPreview();
+            }));
+
+            // 3. ★学習履歴：生徒は「自分のIDの分だけ」を高速取得／管理者は起動時に全件取得しない（超軽量化）
+            if (!isAdmin && currentStudentId) {
+                const myHistoryQuery = query(collection(db, 'history'), where('studentId', '==', currentStudentId));
+                unsubscribeFns.push(onSnapshot(myHistoryQuery, (snapshot) => {
+                    localHistory = [];
+                    snapshot.forEach(docSnap => { localHistory.push({ docId: docSnap.id, ...docSnap.data() }); });
+                    isStudentHistoryLoaded = true;
+                    updateUI();
+                }, (err) => {
+                    console.error("履歴取得エラー:", err);
+                    isStudentHistoryLoaded = true;
+                    updateUI();
+                    showToast("通信が不安定なため再読み込みを試してください");
+                }));
+            }
+
+            // 4. 合言葉
+            unsubscribeFns.push(onSnapshot(doc(db, 'settings', 'passcode'), (docSnap) => {
+                if (docSnap.exists()) {
+                    systemPasscode = docSnap.data().value;
+                    const passInput = document.getElementById('admin-passcode');
+                    if (passInput && document.activeElement !== passInput) passInput.value = systemPasscode;
+                }
+            }));
+
+            // 5. 複数課題コレクション（assignments）
+            unsubscribeFns.push(onSnapshot(collection(db, 'assignments'), (snapshot) => {
                 localAssignments = [];
                 snapshot.forEach(docSnap => {
                     const data = docSnap.data();
@@ -648,13 +761,13 @@
                         updatedAt: data.updatedAt || data.createdAt || new Date(0).toISOString()
                     });
                 });
+                isAssignmentsLoaded = true;
                 updateUI();
-                updateQuestFilterDropdown();
-                updateAdminHistoryUI();
-            });
+                if (isAdmin) updateQuestFilterDropdown();
+            }));
 
-            // ★旧バージョンの settings/weekly_assignment も安全に読み込んでおく（既存データ保護）
-            onSnapshot(doc(db, 'settings', 'weekly_assignment'), (docSnap) => {
+            // 6. 旧バージョンの weekly_assignment（既存データ保護）
+            unsubscribeFns.push(onSnapshot(doc(db, 'settings', 'weekly_assignment'), (docSnap) => {
                 if (docSnap.exists()) {
                     const data = docSnap.data();
                     let dayRawIds = ["", "", "", "", "", "", ""];
@@ -681,18 +794,59 @@
                     legacyWeeklyAssignment = null;
                 }
                 updateUI();
-                updateQuestFilterDropdown();
-                updateAdminHistoryUI();
-            });
+                if (isAdmin) updateQuestFilterDropdown();
+            }));
 
-            onSnapshot(doc(db, 'settings', 'sheet_sync'), (docSnap) => {
+            // 7. スプレッドシート同期URL
+            unsubscribeFns.push(onSnapshot(doc(db, 'settings', 'sheet_sync'), (docSnap) => {
                 if (docSnap.exists()) {
                     sheetCsvUrl = docSnap.data().url || "";
                     const urlInput = document.getElementById('sheet-csv-url');
                     if (urlInput && document.activeElement !== urlInput) urlInput.value = sheetCsvUrl;
                 }
-            });
+            }));
         }
+
+        // ★管理者用：必要なときだけ history を1回取得するオンデマンド関数
+        window.loadAdminHistoryOnDemand = async function() {
+            if (!isAdmin || isAdminHistoryLoading) return;
+            isAdminHistoryLoading = true;
+            const btn = document.getElementById('admin-load-history-btn');
+            const statusEl = document.getElementById('admin-history-status');
+            if (btn) {
+                btn.disabled = true;
+                btn.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i><span>読み込み中…</span>`;
+                lucide.createIcons();
+            }
+            if (statusEl) statusEl.textContent = "データベースから最新の学習履歴を取得しています…";
+
+            try {
+                const snap = await getDocs(collection(db, 'history'));
+                localHistory = [];
+                snap.forEach(docSnap => {
+                    localHistory.push({ docId: docSnap.id, ...docSnap.data() });
+                });
+                isAdminHistoryLoaded = true;
+                const uniqueStudents = new Set(localHistory.map(h => h.studentId).filter(Boolean)).size;
+                if (statusEl) {
+                    statusEl.textContent = `✅ 読み込み完了（全 ${localHistory.length} 件 / 生徒 ${uniqueStudents} 名分・最終取得: ${new Date().toLocaleTimeString('ja-JP')}）`;
+                }
+                updateQuestFilterDropdown();
+                renderAdminHistorySummary();
+                showToast(`最新の成績データ（${localHistory.length}件）を読み込みました📊`);
+            } catch (err) {
+                console.error("成績読み込みエラー:", err);
+                if (statusEl) statusEl.textContent = "⚠️ 読み込みに失敗しました。もう一度お試しください。";
+                showToast("成績データの読み込みに失敗しました");
+            } finally {
+                isAdminHistoryLoading = false;
+                if (btn) {
+                    btn.disabled = false;
+                    btn.innerHTML = `<i data-lucide="refresh-cw" class="w-4 h-4"></i><span>最新の成績データを読み込む</span>`;
+                    lucide.createIcons();
+                }
+            }
+        };
 
         // ★課題パックの新規保存・更新
         window.handleSaveAssignment = async function(e) {
@@ -801,19 +955,23 @@
             }
         };
 
-        window.viewAssignmentReport = function(docId) {
+        window.viewAssignmentReport = async function(docId) {
             switchAdminTab('history');
+            updateQuestFilterDropdown();
             const selectEl = document.getElementById("admin-quest-filter");
             if (selectEl) {
                 const val = `__PACK__:${docId}`;
                 if ([...selectEl.options].some(o => o.value === val)) {
                     selectEl.value = val;
-                    updateAdminHistoryUI();
                 }
+            }
+            if (!isAdminHistoryLoaded) {
+                await loadAdminHistoryOnDemand();
+            } else {
+                renderAdminHistorySummary();
             }
         };
 
-        // ★生徒画面での各課題パックの開閉トグル
         window.toggleStudentAssignmentPanel = function(docId) {
             const panel = document.getElementById(`weekly-stages-panel-${docId}`);
             const btnText = document.getElementById(`weekly-action-btn-text-${docId}`);
@@ -825,7 +983,8 @@
         };
 
         function prepareOrderedQuestions(rawQuestions) {
-            const sortedById = [...rawQuestions].sort((a, b) => {
+            const uniqueQuestions = deduplicateQuestionsById(rawQuestions);
+            const sortedById = [...uniqueQuestions].sort((a, b) => {
                 const numA = parseInt(a.id, 10);
                 const numB = parseInt(b.id, 10);
                 if (!isNaN(numA) && !isNaN(numB)) return numA - numB;
@@ -840,7 +999,7 @@
             if (hasOrderedType) {
                 return sortedById;
             }
-            return shuffleArray([...rawQuestions]);
+            return shuffleArray([...uniqueQuestions]);
         }
 
         window.startWeeklyDayCategoryStage = function(assignmentDocId, dayNum, catName) {
@@ -869,21 +1028,64 @@
             initQuizUI();
         };
 
-        window.handleStudentLogin = async function(e) { e.preventDefault(); const inputPass = document.getElementById("login-passcode").value.trim(); const inputId = document.getElementById("login-student-id").value.trim(); if (systemPasscode === "") await fetchPasscode(); if (inputPass === systemPasscode) { currentStudentId = inputId; try { await signInAnonymously(auth); document.getElementById("login-alert").classList.add("hidden"); } catch (error) { alert("ログイン失敗"); } } else { document.getElementById("login-alert").classList.remove("hidden"); } }
+        window.handleStudentLogin = async function(e) {
+            e.preventDefault();
+            const inputPass = document.getElementById("login-passcode").value.trim();
+            const inputId = document.getElementById("login-student-id").value.trim();
+            if (!inputId) return;
+            if (systemPasscode === "") await fetchPasscode();
+            if (inputPass === systemPasscode) {
+                currentStudentId = inputId;
+                localStorage.setItem(STUDENT_ID_STORAGE_KEY, currentStudentId);
+                try {
+                    await signInAnonymously(auth);
+                    document.getElementById("login-alert").classList.add("hidden");
+                } catch (error) {
+                    alert("ログイン失敗");
+                }
+            } else {
+                document.getElementById("login-alert").classList.remove("hidden");
+            }
+        };
         window.handleAdminLogin = async function() { try { await signInWithPopup(auth, new GoogleAuthProvider()); } catch (error) { alert("認証エラー"); } }
-        window.logout = async function() { await signOut(auth); document.getElementById("login-passcode").value = ""; document.getElementById("login-student-id").value = ""; currentStudentId = ""; }
+        window.logout = async function() {
+            clearFirestoreListeners();
+            localStorage.removeItem(STUDENT_ID_STORAGE_KEY);
+            await signOut(auth);
+            document.getElementById("login-passcode").value = "";
+            document.getElementById("login-student-id").value = "";
+            currentStudentId = "";
+            localHistory = [];
+            isStudentHistoryLoaded = false;
+            isAdminHistoryLoaded = false;
+        };
 
         function showLoginView() { document.getElementById("view-login").classList.remove("hidden"); document.getElementById("view-student").classList.add("hidden"); document.getElementById("view-admin").classList.add("hidden"); document.getElementById("view-quiz").classList.add("hidden"); document.getElementById("view-quiz-finish").classList.add("hidden"); document.getElementById("user-status-bar").classList.add("hidden"); }
         function showStudentView() { document.getElementById("view-login").classList.add("hidden"); document.getElementById("view-student").classList.remove("hidden"); document.getElementById("view-admin").classList.add("hidden"); document.getElementById("view-quiz").classList.add("hidden"); document.getElementById("view-quiz-finish").classList.add("hidden"); document.getElementById("user-status-bar").classList.remove("hidden"); const badge = document.getElementById("user-badge"); badge.textContent = `👤 ${currentStudentId}`; badge.className = "hidden sm:inline-block text-xs bg-sky-100 text-sky-800 border-2 border-sky-200 px-4 py-1.5 rounded-full font-bold"; updateUI(); }
-        function showAdminView() { document.getElementById("view-login").classList.add("hidden"); document.getElementById("view-student").classList.add("hidden"); document.getElementById("view-admin").classList.remove("hidden"); document.getElementById("view-quiz").classList.add("hidden"); document.getElementById("view-quiz-finish").classList.add("hidden"); document.getElementById("user-status-bar").classList.remove("hidden"); const badge = document.getElementById("user-badge"); badge.textContent = "👑 管理者モード"; badge.className = "hidden sm:inline-block text-xs bg-blue-100 text-blue-800 border-2 border-blue-200 px-4 py-1.5 rounded-full font-bold"; switchAdminTab('history'); updateUI(); updateAdminHistoryUI(); }
+        function showAdminView() { document.getElementById("view-login").classList.add("hidden"); document.getElementById("view-student").classList.add("hidden"); document.getElementById("view-admin").classList.remove("hidden"); document.getElementById("view-quiz").classList.add("hidden"); document.getElementById("view-quiz-finish").classList.add("hidden"); document.getElementById("user-status-bar").classList.remove("hidden"); const badge = document.getElementById("user-badge"); badge.textContent = "👑 管理者モード"; badge.className = "hidden sm:inline-block text-xs bg-blue-100 text-blue-800 border-2 border-blue-200 px-4 py-1.5 rounded-full font-bold"; switchAdminTab('settings'); updateUI(); }
 
         window.switchAdminTab = function(tabName) {
-            const tabs = ['history', 'questions', 'settings'];
+            currentAdminTab = tabName;
+            const tabs = ['settings', 'history', 'questions'];
             tabs.forEach(t => {
                 const btn = document.getElementById(`tab-btn-${t}`); const content = document.getElementById(`tab-content-${t}`); if (!btn || !content) return;
-                if (t === tabName) { content.classList.remove('hidden'); if(t === 'history') btn.className = "px-5 py-3.5 rounded-t-2xl font-extrabold text-sm whitespace-nowrap transition-all bg-sky-100 text-sky-700 border-b-0"; if(t === 'questions') btn.className = "px-5 py-3.5 rounded-t-2xl font-extrabold text-sm whitespace-nowrap transition-all bg-emerald-100 text-emerald-700 border-b-0"; if(t === 'settings') btn.className = "px-5 py-3.5 rounded-t-2xl font-extrabold text-sm whitespace-nowrap transition-all bg-slate-800 text-white border-b-0"; } 
-                else { content.classList.add('hidden'); btn.className = "px-5 py-3.5 rounded-t-2xl font-extrabold text-sm whitespace-nowrap transition-all bg-transparent text-slate-400 hover:bg-slate-50"; }
+                if (t === tabName) {
+                    content.classList.remove('hidden');
+                    if (t === 'history') btn.className = "px-5 py-3.5 rounded-t-2xl font-extrabold text-sm whitespace-nowrap transition-all bg-sky-100 text-sky-700 border-b-0";
+                    if (t === 'questions') btn.className = "px-5 py-3.5 rounded-t-2xl font-extrabold text-sm whitespace-nowrap transition-all bg-emerald-100 text-emerald-700 border-b-0";
+                    if (t === 'settings') btn.className = "px-5 py-3.5 rounded-t-2xl font-extrabold text-sm whitespace-nowrap transition-all bg-slate-800 text-white border-b-0";
+                } else {
+                    content.classList.add('hidden');
+                    btn.className = "px-5 py-3.5 rounded-t-2xl font-extrabold text-sm whitespace-nowrap transition-all bg-transparent text-slate-400 hover:bg-slate-50";
+                }
             });
+            // ★タブを開いたときだけそのタブの中身を描画する（遅延描画で超軽量）
+            if (tabName === 'questions') renderAdminQuestionsPreview();
+            if (tabName === 'history') {
+                updateQuestFilterDropdown();
+                renderAdminHistorySummary();
+            }
+            lucide.createIcons();
         };
 
         window.handleUpdatePasscode = async function(e) { 
@@ -941,10 +1143,10 @@
         }
 
         window.startDailyQuest = function() {
-            const validQuestions = localQuestions.filter(q => {
+            const validQuestions = deduplicateQuestionsById(localQuestions.filter(q => {
                 const qType = String(q.type || "default").toLowerCase().trim();
                 return qType !== 'reading' && qType !== 'quiz' && qType !== 'lecture';
-            });
+            }));
             if(validQuestions.length === 0) { showToast("テスト形式の問題がまだ登録されていません"); return; }
             let shuffled = shuffleArray([...validQuestions]);
             let selected = shuffled.slice(0, 10); 
@@ -952,12 +1154,21 @@
             initQuizUI();
         }
 
-        window.startQuiz = function(subCategoryName) {
-            const questionsForQuest = localQuestions.filter(q => (q.sub_category || "").trim() === subCategoryName.trim());
+        // ★修正：main_category と sub_category の両方で厳密に絞り込み、さらに重複IDを除外する
+        window.startQuiz = function(mainCategoryName, subCategoryName) {
+            const targetMain = (mainCategoryName || "").trim();
+            const targetSub = (subCategoryName || "").trim();
+            const questionsForQuest = deduplicateQuestionsById(
+                localQuestions.filter(q =>
+                    (q.main_category || "").trim() === targetMain &&
+                    (q.sub_category || "").trim() === targetSub
+                )
+            );
             if(questionsForQuest.length === 0) return;
 
             const finalQuestions = prepareOrderedQuestions(questionsForQuest);
-            quizState = { questions: finalQuestions, fullQuestions: [...finalQuestions], currentIndex: 0, score: 0, details: [], questName: subCategoryName, isRetryWrong: false, lastHsjAnswer: "" };
+            const fullQuestName = targetMain ? `${targetMain}｜${targetSub}` : targetSub;
+            quizState = { questions: finalQuestions, fullQuestions: [...finalQuestions], currentIndex: 0, score: 0, details: [], questName: fullQuestName, isRetryWrong: false, lastHsjAnswer: "" };
             initQuizUI();
         }
 
@@ -1261,7 +1472,14 @@
             expEl.className = "text-sm md:text-base font-bold text-slate-700 leading-relaxed whitespace-pre-wrap mt-0";
             
             document.getElementById("quiz-result-area").classList.remove("hidden");
-            if (quizState.currentIndex === quizState.questions.length - 1) { const nextBtn = document.getElementById("quiz-next-btn"); nextBtn.innerHTML = `<span>結果を見る</span><i data-lucide="award" class="w-5 h-5"></i>`; nextBtn.className = "w-full bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold py-4 px-6 rounded-2xl shadow-md active:scale-[0.97] transition-all flex items-center justify-center gap-2 text-lg"; }
+            const nextBtn = document.getElementById("quiz-next-btn");
+            if (quizState.currentIndex === quizState.questions.length - 1) {
+                nextBtn.innerHTML = `<span>結果を見る</span><i data-lucide="award" class="w-5 h-5"></i>`;
+                nextBtn.className = "w-full bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold py-4 px-6 rounded-2xl shadow-md active:scale-[0.97] transition-all flex items-center justify-center gap-2 text-lg";
+            } else {
+                nextBtn.innerHTML = `<span>次の問題へ</span><i data-lucide="arrow-right" class="w-5 h-5"></i>`;
+                nextBtn.className = "w-full bg-amber-400 hover:bg-amber-500 text-slate-900 font-extrabold py-4 px-6 rounded-2xl shadow-md active:scale-[0.97] transition-all flex items-center justify-center gap-2 text-lg";
+            }
             lucide.createIcons();
         }
 
@@ -1326,7 +1544,14 @@
                 }).join("");
                 lucide.createIcons();
                 
+                // ★DB肥大化防止：保存するdetailsから長い解説文や問題文を除き、軽量な記録にする
                 if (currentStudentId && !quizState.isRetryWrong) {
+                    const slimDetails = scoredDetails.map(d => ({
+                        id: d.id,
+                        isCorrect: !!d.isCorrect,
+                        userAnswer: d.userAnswer || "",
+                        correctAnswer: d.correctAnswer || ""
+                    }));
                     try {
                         await addDoc(collection(db, 'history'), {
                             studentId: currentStudentId,
@@ -1335,7 +1560,7 @@
                             total: total,
                             percentage: percentage,
                             clearCode: percentage === 100 ? "👑PERFECT" : "未達成(満点未満)",
-                            details: scoredDetails,
+                            details: slimDetails,
                             timestamp: new Date().toISOString()
                         });
                     } catch (e) { console.error("履歴の保存エラー", e); }
@@ -1345,7 +1570,7 @@
 
         window.closeQuiz = function() { if(countdownTimer) clearInterval(countdownTimer); document.getElementById("view-quiz").classList.add("hidden"); document.getElementById("view-quiz-finish").classList.add("hidden"); showStudentView(); }
         window.selectCategory = function(categoryKey) { activeCategory = categoryKey; updateUI(); }
-        window.setStudentSort = function(mode) { adminStudentSortMode = mode; updateAdminHistoryUI(); }
+        window.setStudentSort = function(mode) { adminStudentSortMode = mode; renderAdminHistorySummary(); }
         
         window.deleteQuestion = async function(docId) {
             if (!confirm(`本当にこの問題（ID: ${docId}）を削除しますか？\n※この操作は取り消せません。`)) return;
@@ -1353,11 +1578,57 @@
             catch (error) { console.error("削除エラー:", error); showToast("エラー！Firebaseのルール設定を確認してください"); }
         }
 
+        // ★管理画面：収録問題一覧（遅延描画＆正答率計算なし）
+        function renderAdminQuestionsPreview() {
+            if (!isAdmin) return;
+            const totalBadge = document.getElementById("admin-questions-total-badge");
+            if (totalBadge) totalBadge.textContent = `登録問題数: ${localQuestions.length}問`;
+
+            const previewContainer = document.getElementById("admin-questions-preview");
+            if (!previewContainer) return;
+
+            if (localQuestions.length === 0) {
+                previewContainer.innerHTML = `<p class="text-slate-400 font-bold text-center py-6 text-sm bg-slate-50 rounded-2xl border-2 border-dashed border-slate-200">問題がまだ登録されていません。</p>`;
+                return;
+            }
+
+            // ★カテゴリ＋サブカテゴリ単位でグループ化（同名Set 01が混ざらないように表示）
+            const groupedQs = {};
+            localQuestions.forEach(q => {
+                const main = (q.main_category || "未分類").trim();
+                const sub = (q.sub_category || "未分類").trim();
+                const groupKey = `${main}｜${sub}`;
+                if (!groupedQs[groupKey]) groupedQs[groupKey] = [];
+                groupedQs[groupKey].push(q);
+            });
+
+            const sortedKeys = Object.keys(groupedQs).sort((a, b) => a.localeCompare(b, 'ja', { numeric: true }));
+            previewContainer.innerHTML = sortedKeys.map(groupKey => {
+                const qs = groupedQs[groupKey];
+                qs.sort((a, b) => (parseInt(a.id, 10) || 0) - (parseInt(b.id, 10) || 0));
+                const qCards = qs.map(q => {
+                    const qType = String(q.type || "default").toLowerCase().trim();
+                    let typeBadge = '';
+                    if (qType === 'sort') typeBadge = `<span class="bg-purple-100 text-purple-700 px-2 py-0.5 rounded border border-purple-200 text-[10px] font-extrabold">並べ替え</span>`;
+                    else if (qType === 'hsj') typeBadge = `<span class="bg-indigo-100 text-indigo-700 px-2 py-0.5 rounded border border-indigo-200 text-[10px] font-extrabold">HSJ作文</span>`;
+                    else if (qType === 'vocab') typeBadge = `<span class="bg-sky-100 text-sky-700 px-2 py-0.5 rounded border border-sky-200 text-[10px] font-extrabold">単語4択</span>`;
+                    else if (qType === 'lecture') typeBadge = `<span class="bg-amber-100 text-amber-700 px-2 py-0.5 rounded border border-amber-200 text-[10px] font-extrabold">講義</span>`;
+                    else if (qType === 'reading') typeBadge = `<span class="bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded border border-emerald-200 text-[10px] font-extrabold">読解・音読</span>`;
+                    else if (qType === 'quiz') typeBadge = `<span class="bg-pink-100 text-pink-700 px-2 py-0.5 rounded border border-pink-200 text-[10px] font-extrabold">一問一答</span>`;
+                    else typeBadge = `<span class="bg-blue-100 text-blue-700 px-2 py-0.5 rounded border border-blue-200 text-[10px] font-extrabold">4択</span>`;
+
+                    return `<div class="bg-slate-50 border border-slate-200 rounded-xl p-3 flex items-start justify-between gap-2"><div class="min-w-0"><div class="flex items-center gap-1.5 mb-1"><span class="text-[10px] font-extrabold text-slate-600 bg-white px-2 py-0.5 rounded border border-slate-300">ID: ${q.id}</span>${typeBadge}</div><p class="text-xs font-extrabold text-slate-800 truncate">${q.sentence || q.question || "（内容なし）"}</p></div><button onclick="deleteQuestion('${q.docId}')" class="text-rose-400 hover:bg-rose-100 hover:text-rose-600 p-1.5 rounded-lg transition-colors flex-shrink-0" title="この問題を削除"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button></div>`;
+                }).join("");
+                return `<details class="group bg-white border-2 border-slate-100 rounded-2xl overflow-hidden [&_summary::-webkit-details-marker]:hidden shadow-sm"><summary class="flex justify-between items-center font-extrabold cursor-pointer list-none p-4 hover:bg-slate-50 transition-colors"><div class="flex items-center gap-2.5 min-w-0"><div class="bg-amber-100 text-amber-500 p-1.5 rounded-lg flex-shrink-0"><i data-lucide="folder-open" class="w-4 h-4"></i></div><span class="text-sm text-slate-700 truncate">${groupKey}</span><span class="text-xs text-slate-400 font-bold bg-slate-100 px-2 py-1 rounded-full flex-shrink-0">${qs.length}問</span></div><span class="transition-transform duration-300 group-open:-rotate-180 text-slate-400 flex-shrink-0"><i data-lucide="chevron-down" class="w-5 h-5"></i></span></summary><div class="p-4 pt-2 border-t-2 border-dashed border-slate-100 bg-white flex flex-col gap-2 max-h-[360px] overflow-y-auto custom-scrollbar">${qCards}</div></details>`;
+            }).join("");
+            lucide.createIcons();
+        }
+
         function updateUI() {
             const allAssignments = getAllAssignmentsCombined();
 
             if(isAdmin) { 
-                // ★管理画面：登録済み課題パック一覧（アーカイブ管理）を描画
+                // ★管理画面：設定タブの課題パック一覧とカテゴリ一覧だけ軽量更新
                 const assignListEl = document.getElementById("admin-assignments-list");
                 if (assignListEl) {
                     if (allAssignments.length === 0) {
@@ -1409,48 +1680,38 @@
                         </div>
                     </div>`; 
                 }).join(""); 
-                
-                const qStats = {};
-                localHistory.forEach(h => { if(h.details) { h.details.forEach(d => { if(!qStats[d.id]) qStats[d.id] = { count: 0, correct: 0 }; qStats[d.id].count++; if(d.isCorrect) qStats[d.id].correct++; }); } });
 
-                const previewContainer = document.getElementById("admin-questions-preview");
-                if (localQuestions.length === 0) {
-                    previewContainer.innerHTML = `<p class="text-slate-400 font-bold text-center py-6 text-sm bg-slate-50 rounded-2xl border-2 border-dashed border-slate-200">問題がまだ登録されていません。</p>`;
-                } else {
-                    const groupedQs = {};
-                    localQuestions.forEach(q => { const sub = q.sub_category || "未分類"; if(!groupedQs[sub]) groupedQs[sub] = []; groupedQs[sub].push(q); });
-                    const sortedKeys = Object.keys(groupedQs).sort((a, b) => a.localeCompare(b, 'ja', { numeric: true }));
-                    previewContainer.innerHTML = sortedKeys.map(subCat => {
-                        const qs = groupedQs[subCat];
-                        qs.sort((a, b) => { const idA = parseInt(a.id, 10) || 0; const idB = parseInt(b.id, 10) || 0; return idA - idB; });
-                        const qCards = qs.map(q => {
-                            const qType = String(q.type || "default").toLowerCase().trim();
-                            let typeBadge = '';
-                            if (qType === 'sort') typeBadge = `<span class="bg-purple-100 text-purple-700 px-2 py-0.5 rounded border border-purple-200 text-[10px] font-extrabold shadow-sm">並べ替え</span>`;
-                            else if (qType === 'hsj') typeBadge = `<span class="bg-indigo-100 text-indigo-700 px-2 py-0.5 rounded border border-indigo-200 text-[10px] font-extrabold shadow-sm">HSJ作文</span>`;
-                            else if (qType === 'vocab') typeBadge = `<span class="bg-sky-100 text-sky-700 px-2 py-0.5 rounded border border-sky-200 text-[10px] font-extrabold shadow-sm">単語4択(隠し)</span>`;
-                            else if (qType === 'lecture') typeBadge = `<span class="bg-amber-100 text-amber-700 px-2 py-0.5 rounded border border-amber-200 text-[10px] font-extrabold shadow-sm">講義スライド</span>`;
-                            else if (qType === 'reading') typeBadge = `<span class="bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded border border-emerald-200 text-[10px] font-extrabold shadow-sm">読解・音読</span>`;
-                            else if (qType === 'quiz') typeBadge = `<span class="bg-pink-100 text-pink-700 px-2 py-0.5 rounded border border-pink-200 text-[10px] font-extrabold shadow-sm">一問一答</span>`;
-                            else typeBadge = `<span class="bg-blue-100 text-blue-700 px-2 py-0.5 rounded border border-blue-200 text-[10px] font-extrabold shadow-sm">4択</span>`;
-
-                            const stat = qStats[q.id] || { count: 0, correct: 0 };
-                            const qAcc = stat.count > 0 ? Math.round((stat.correct / stat.count) * 100) : 0;
-                            const accColor = qAcc < 50 && stat.count > 0 ? 'text-rose-500' : 'text-emerald-600';
-                            return `<div class="bg-slate-50 border-2 border-slate-200 rounded-xl p-3.5 flex flex-col gap-1.5 hover:border-sky-300 hover:bg-sky-50/50 transition-colors"><div class="flex items-center justify-between mb-1"><div class="flex items-center gap-2"><span class="text-[10px] font-extrabold text-slate-600 bg-white px-2 py-0.5 rounded border border-slate-300">ID: ${q.id}</span><span class="text-[10px] font-bold text-slate-500">[${q.main_category || "未設定"}]</span>${typeBadge}</div><button onclick="deleteQuestion('${q.docId}')" class="text-rose-400 hover:bg-rose-100 hover:text-rose-600 p-1.5 rounded-lg transition-colors flex-shrink-0" title="この問題を削除"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button></div><p class="text-xs font-bold text-slate-500">${q.question || "（自動ガイド文適用）"}</p><p class="text-sm font-extrabold text-slate-800">${q.sentence || "（英文なし）"}</p><div class="mt-2 pt-2 border-t border-slate-200/60 flex gap-4 text-[10px] font-bold text-slate-500 items-center"><span>📊 解かれた回数: <span class="text-slate-700 text-xs">${stat.count}回</span></span><span>🎯 正答率: <span class="${accColor} text-xs">${qAcc}%</span></span></div></div>`;
-                        }).join("");
-                        return `<details class="group bg-white border-2 border-slate-100 rounded-2xl overflow-hidden [&_summary::-webkit-details-marker]:hidden shadow-sm"><summary class="flex justify-between items-center font-extrabold cursor-pointer list-none p-4 hover:bg-slate-50 transition-colors"><div class="flex items-center gap-2.5"><div class="bg-amber-100 text-amber-500 p-1.5 rounded-lg"><i data-lucide="folder-open" class="w-4 h-4"></i></div><span class="text-sm text-slate-700">${subCat}</span><span class="text-xs text-slate-400 font-bold bg-slate-100 px-2 py-1 rounded-full">${qs.length}問</span></div><span class="transition-transform duration-300 group-open:-rotate-180 text-slate-400"><i data-lucide="chevron-down" class="w-5 h-5"></i></span></summary><div class="p-4 pt-0 border-t-2 border-dashed border-slate-100 bg-white flex flex-col gap-3 max-h-[400px] overflow-y-auto custom-scrollbar">${qCards}</div></details>`;
-                    }).join("");
-                }
-                lucide.createIcons(); return; 
+                lucide.createIcons();
+                return; 
             }
 
+            // ================= 生徒画面の描画 =================
             if (currentStudentId) {
+                const loadingBanner = document.getElementById("student-loading-banner");
+                const isReady = isStudentHistoryLoaded && isQuestionsLoaded && isAssignmentsLoaded;
+                if (loadingBanner) {
+                    if (isReady) loadingBanner.classList.add("hidden");
+                    else loadingBanner.classList.remove("hidden");
+                }
+
                 document.getElementById("student-stats-area").classList.remove("hidden");
                 document.getElementById("student-daily-quest-area").classList.remove("hidden");
                 document.getElementById("student-daily-quest-area").classList.add("flex");
                 
-                // ★生徒画面：公開中（active === true）のすべての課題パックを描画（最新だけ開いた状態、他は折りたたみ）
+                // ★読み込み完了までは「0問」と出さず「読込中…」にする
+                if (!isStudentHistoryLoaded) {
+                    document.getElementById("student-stat-total").textContent = "…";
+                    document.getElementById("student-stat-avg").textContent = "…";
+                } else {
+                    const myHistory = localHistory.filter(h => h.studentId === currentStudentId);
+                    let totalQs = 0; let totalCorrect = 0;
+                    myHistory.forEach(h => { totalQs += h.total; totalCorrect += h.score; });
+                    const avg = totalQs > 0 ? Math.round((totalCorrect / totalQs) * 100) : 0;
+                    document.getElementById("student-stat-total").textContent = totalQs;
+                    document.getElementById("student-stat-avg").textContent = avg;
+                }
+
+                // 公開中の提出課題一覧
                 const weeklyContainer = document.getElementById("student-weekly-assignments-container");
                 const activeAssignments = allAssignments.filter(a => a.active);
                 const validActiveCards = activeAssignments
@@ -1474,12 +1735,14 @@
                                     dayClearedCount++;
                                 }
 
-                                let badgeHtml = `<span class="bg-slate-100 text-slate-500 text-[11px] font-extrabold px-2.5 py-1 rounded-full">⚪️ 未挑戦</span>`;
+                                let badgeHtml = !isStudentHistoryLoaded
+                                    ? `<span class="bg-sky-50 text-sky-500 text-[11px] font-extrabold px-2.5 py-1 rounded-full">⏳ 読込中</span>`
+                                    : `<span class="bg-slate-100 text-slate-500 text-[11px] font-extrabold px-2.5 py-1 rounded-full">⚪️ 未挑戦</span>`;
                                 let borderClass = "border-slate-200 hover:border-orange-400 bg-white";
-                                if (stStat.cleared) {
+                                if (isStudentHistoryLoaded && stStat.cleared) {
                                     badgeHtml = `<span class="bg-amber-100 text-amber-700 border border-amber-300 text-[11px] font-extrabold px-2.5 py-1 rounded-full">👑 PERFECT! (${stStat.attempts}回)</span>`;
                                     borderClass = "border-amber-400 bg-amber-50/50";
-                                } else if (stStat.maxScore !== null) {
+                                } else if (isStudentHistoryLoaded && stStat.maxScore !== null) {
                                     badgeHtml = `<span class="bg-rose-100 text-rose-600 border border-rose-200 text-[11px] font-extrabold px-2.5 py-1 rounded-full">🔥 最高 ${stStat.maxScore}/${stStat.total} (${stStat.attempts}回)</span>`;
                                 }
 
@@ -1494,10 +1757,12 @@
                                 `;
                             }).join("");
 
-                            const isDayAllCleared = dayClearedCount === dayObj.stages.length;
-                            const dayHeaderBadge = isDayAllCleared
-                                ? `<span class="bg-amber-400 text-slate-900 text-[11px] font-extrabold px-3 py-0.5 rounded-full">👑 Day ${dayObj.dayNum} コンプリート!</span>`
-                                : `<span class="bg-slate-200 text-slate-600 text-[11px] font-extrabold px-3 py-0.5 rounded-full">${dayClearedCount} / ${dayObj.stages.length} クリア</span>`;
+                            const isDayAllCleared = isStudentHistoryLoaded && dayClearedCount === dayObj.stages.length;
+                            const dayHeaderBadge = !isStudentHistoryLoaded
+                                ? `<span class="bg-sky-100 text-sky-600 text-[11px] font-extrabold px-3 py-0.5 rounded-full">読込中…</span>`
+                                : (isDayAllCleared
+                                    ? `<span class="bg-amber-400 text-slate-900 text-[11px] font-extrabold px-3 py-0.5 rounded-full">👑 Day ${dayObj.dayNum} コンプリート!</span>`
+                                    : `<span class="bg-slate-200 text-slate-600 text-[11px] font-extrabold px-3 py-0.5 rounded-full">${dayClearedCount} / ${dayObj.stages.length} クリア</span>`);
 
                             return `
                                 <div class="bg-white rounded-3xl p-4 border-2 ${isDayAllCleared ? 'border-amber-300' : 'border-orange-100'} shadow-sm space-y-3">
@@ -1515,7 +1780,7 @@
                             `;
                         }).join("");
 
-                        const isAllCleared = (clearedStagesCount === allStages.length && allStages.length > 0);
+                        const isAllCleared = isStudentHistoryLoaded && (clearedStagesCount === allStages.length && allStages.length > 0);
                         const masterCode = isAllCleared ? generateWeeklyMasterCode(currentStudentId, a.title, allStages.length) : "";
                         const headerGradient = isNewest
                             ? "from-amber-500 via-orange-500 to-rose-500"
@@ -1531,7 +1796,7 @@
                                         <div>
                                             <div class="flex flex-wrap items-center gap-2 mb-1">
                                                 <span class="bg-white/25 text-white text-[10px] md:text-xs font-extrabold px-2.5 py-0.5 rounded-full tracking-wider">${isNewest ? 'LATEST MISSION' : 'PAST / OTHER MISSION'}</span>
-                                                <span class="bg-slate-900/30 text-white text-[11px] font-extrabold px-3 py-0.5 rounded-full">進捗: ${clearedStagesCount} / ${allStages.length} ボタン満点</span>
+                                                <span class="bg-slate-900/30 text-white text-[11px] font-extrabold px-3 py-0.5 rounded-full">進捗: ${isStudentHistoryLoaded ? `${clearedStagesCount} / ${allStages.length} ボタン満点` : '読込中…'}</span>
                                             </div>
                                             <h3 class="text-lg md:text-2xl font-extrabold">${a.title}（全${days.length}日・${allStages.length}ステージ）</h3>
                                             <p class="text-xs font-bold text-white/90 mt-1">すべてのボタンを満点（👑PERFECT）にすると、提出用マスターコードが出現します！</p>
@@ -1567,12 +1832,6 @@
                     weeklyContainer.classList.add("hidden");
                     weeklyContainer.innerHTML = "";
                 }
-
-                const myHistory = localHistory.filter(h => h.studentId === currentStudentId);
-                let totalQs = 0; let totalCorrect = 0;
-                myHistory.forEach(h => { totalQs += h.total; totalCorrect += h.score; });
-                const avg = totalQs > 0 ? Math.round((totalCorrect / totalQs) * 100) : 0;
-                document.getElementById("student-stat-total").textContent = totalQs; document.getElementById("student-stat-avg").textContent = avg;
             } else {
                 document.getElementById("student-daily-quest-area").classList.add("hidden");
                 document.getElementById("student-daily-quest-area").classList.remove("flex");
@@ -1599,7 +1858,10 @@
                     iconContainer.innerHTML = `<i data-lucide="${currentCatMeta.icon}" class="w-5 h-5 md:w-7 md:h-7"></i>`;
                 }
                 
-                const catQuestions = localQuestions.filter(q => (q.main_category || "").trim() === (currentCatMeta.ja || "").trim()); 
+                const catName = (currentCatMeta.ja || "").trim();
+                const catQuestions = deduplicateQuestionsById(
+                    localQuestions.filter(q => (q.main_category || "").trim() === catName)
+                );
                 const uniqueSubCats = [...new Set(catQuestions.map(q => (q.sub_category || "").trim()))].filter(Boolean); 
                 uniqueSubCats.sort((a, b) => a.localeCompare(b, 'ja', { numeric: true }));
                 
@@ -1620,7 +1882,10 @@
                         questsGrid.innerHTML = uniqueSubCats.map(subCat => { 
                             const subQs = catQuestions.filter(q => (q.sub_category || "").trim() === subCat);
                             const totalQCount = subQs.filter(q => String(q.type || "default").toLowerCase().trim() !== 'lecture').length; 
-                            const myQuestHistory = localHistory.filter(h => h.studentId === currentStudentId && h.quest === subCat);
+                            const fullKey = `${catName}｜${subCat}`;
+                            const myQuestHistory = localHistory.filter(h =>
+                                h.studentId === currentStudentId && (h.quest === fullKey || h.quest === subCat)
+                            );
                             let maxScore = -1;
                             let isPerf = false;
                             myQuestHistory.forEach(h => {
@@ -1628,9 +1893,11 @@
                                 if(h.percentage === 100) isPerf = true;
                             });
                             let badgeHTML = '';
-                            if (isPerf && totalQCount > 0) { badgeHTML = `<span class="bg-amber-100 text-amber-600 text-[10px] px-2 py-0.5 rounded-full font-extrabold ml-2 border border-amber-200 shrink-0">👑 PERFECT!</span>`; } 
-                            else if (maxScore >= 0) { badgeHTML = `<span class="bg-sky-100 text-sky-600 text-[10px] px-2 py-0.5 rounded-full font-extrabold ml-2 border border-sky-200 shrink-0">最高: ${maxScore}/${totalQCount}</span>`; }
-                            return `<button onclick="startQuiz('${subCat.replace(/'/g, "\\'")}')" class="bg-white hover:bg-amber-50 border-2 border-slate-100 hover:border-amber-300 p-4 md:p-5 rounded-3xl shadow-sm hover:shadow-md transition-all group flex items-center justify-between text-left w-full"><div class="min-w-0 pr-2 flex-1"><div class="flex items-center"><h4 class="font-extrabold text-slate-800 text-sm md:text-base leading-snug truncate group-hover:text-amber-600 transition-colors">${subCat}</h4>${badgeHTML}</div><p class="text-xs text-slate-400 font-bold mt-1.5">全 ${totalQCount} 問</p></div><div class="bg-amber-100 text-amber-500 p-2.5 rounded-full flex-shrink-0 group-hover:bg-amber-500 group-hover:text-white transition-colors"><i data-lucide="play" class="w-5 h-5 ml-0.5"></i></div></button>`; 
+                            if (isStudentHistoryLoaded) {
+                                if (isPerf && totalQCount > 0) { badgeHTML = `<span class="bg-amber-100 text-amber-600 text-[10px] px-2 py-0.5 rounded-full font-extrabold ml-2 border border-amber-200 shrink-0">👑 PERFECT!</span>`; } 
+                                else if (maxScore >= 0) { badgeHTML = `<span class="bg-sky-100 text-sky-600 text-[10px] px-2 py-0.5 rounded-full font-extrabold ml-2 border border-sky-200 shrink-0">最高: ${maxScore}/${totalQCount}</span>`; }
+                            }
+                            return `<button onclick="startQuiz('${catName.replace(/'/g, "\\'")}', '${subCat.replace(/'/g, "\\'")}')" class="bg-white hover:bg-amber-50 border-2 border-slate-100 hover:border-amber-300 p-4 md:p-5 rounded-3xl shadow-sm hover:shadow-md transition-all group flex items-center justify-between text-left w-full"><div class="min-w-0 pr-2 flex-1"><div class="flex items-center"><h4 class="font-extrabold text-slate-800 text-sm md:text-base leading-snug truncate group-hover:text-amber-600 transition-colors">${subCat}</h4>${badgeHTML}</div><p class="text-xs text-slate-400 font-bold mt-1.5">全 ${totalQCount} 問</p></div><div class="bg-amber-100 text-amber-500 p-2.5 rounded-full flex-shrink-0 group-hover:bg-amber-500 group-hover:text-white transition-colors"><i data-lucide="play" class="w-5 h-5 ml-0.5"></i></div></button>`; 
                         }).join("");
                     }
                 }
@@ -1660,12 +1927,29 @@
             }
         }
 
-        function updateAdminHistoryUI() {
-            if(!isAdmin) return;
+        // ★管理画面：超軽量な成績サマリー表示（重いdetails一覧は描画せず、CSV出力＋個別検索に特化）
+        window.renderAdminHistorySummary = function() {
+            if (!isAdmin) return;
             const container = document.getElementById("admin-students-accordion");
-            if(!container) return;
+            if (!container) return;
+
+            if (!isAdminHistoryLoaded) {
+                container.innerHTML = `<div class="text-center py-8 bg-slate-50 rounded-2xl border-2 border-dashed border-slate-200 space-y-2"><p class="text-slate-600 font-extrabold text-sm">成績データはまだ読み込まれていません</p><p class="text-xs text-slate-400 font-bold">上の青い「最新の成績データを読み込む」ボタンを押すか、「選択中の成績をCSV出力」を押すと自動で取得します。</p></div>`;
+                return;
+            }
 
             const filterQuest = document.getElementById("admin-quest-filter")?.value || "ALL";
+            const searchTerm = (document.getElementById("admin-student-search")?.value || "").trim().toLowerCase();
+
+            ['id', 'date'].forEach(mode => {
+                const btn = document.getElementById(`sort-btn-${mode}`);
+                if (!btn) return;
+                if (mode === adminStudentSortMode) {
+                    btn.className = "whitespace-nowrap px-3 py-1.5 rounded-lg bg-sky-500 text-white font-extrabold shadow-sm transition-colors";
+                } else {
+                    btn.className = "whitespace-nowrap px-3 py-1.5 rounded-lg bg-white text-slate-600 border border-slate-200 shadow-sm hover:bg-sky-50 transition-colors";
+                }
+            });
 
             if (filterQuest.startsWith("__PACK__:")) {
                 const targetDocId = filterQuest.replace("__PACK__:", "");
@@ -1676,141 +1960,104 @@
                 }
                 const { allStages } = getAssignmentDaysAndStages(targetAssignment);
                 const allStudentIds = [...new Set(localHistory.map(h => h.studentId).filter(Boolean))];
-                const studentPackArr = allStudentIds.map(sid => {
+                let studentPackArr = allStudentIds.map(sid => {
                     let clearedCount = 0;
                     let totalAttempts = 0;
                     let lastDate = new Date(0);
-                    const stageDetails = allStages.map(st => {
+                    allStages.forEach(st => {
                         const stat = getStudentStageStatus(sid, st);
                         if (stat.cleared) clearedCount++;
                         totalAttempts += stat.attempts;
                         const stHist = localHistory.filter(h => h.studentId === sid && h.quest === st.questKey);
                         stHist.forEach(h => { const d = new Date(h.timestamp); if (d > lastDate) lastDate = d; });
-                        return { label: st.shortLabel, ...stat };
                     });
                     const allCleared = allStages.length > 0 && clearedCount === allStages.length;
                     const masterCode = allCleared ? generateWeeklyMasterCode(sid, targetAssignment.title, allStages.length) : "未達成";
-                    return { id: sid, clearedCount, totalStages: allStages.length, allCleared, masterCode, totalAttempts, lastDate, stageDetails };
+                    return { id: sid, clearedCount, totalStages: allStages.length, allCleared, masterCode, totalAttempts, lastDate };
                 }).filter(s => s.totalAttempts > 0);
 
+                if (searchTerm) {
+                    studentPackArr = studentPackArr.filter(s => String(s.id).toLowerCase().includes(searchTerm));
+                }
+
                 if (studentPackArr.length === 0) {
-                    container.innerHTML = `<p class="text-slate-400 font-bold text-center py-6 text-sm bg-slate-50 rounded-2xl border-2 border-dashed border-slate-200">「${targetAssignment.title}」の学習記録がまだありません。</p>`;
+                    container.innerHTML = `<p class="text-slate-400 font-bold text-center py-6 text-sm bg-slate-50 rounded-2xl border-2 border-dashed border-slate-200">該当する学習記録がありません。</p>`;
                     return;
                 }
 
-                studentPackArr.sort((a, b) => a.id.localeCompare(b.id, undefined, { numeric: true }));
-                container.innerHTML = studentPackArr.map(s => {
-                    const stRows = s.stageDetails.map(sd => `
-                        <div class="flex items-center justify-between bg-slate-50 p-2.5 rounded-xl text-xs">
-                            <span class="font-extrabold text-slate-700">${sd.label}</span>
-                            <span>${sd.cleared ? `<span class="text-amber-600 font-extrabold">👑 PERFECT! (${sd.attempts}回)</span>` : (sd.maxScore !== null ? `<span class="text-rose-500 font-bold">最高 ${sd.maxScore}/${sd.total} (${sd.attempts}回)</span>` : `<span class="text-slate-400">未挑戦</span>`)}</span>
+                studentPackArr.sort((a, b) => adminStudentSortMode === 'date' ? (b.lastDate - a.lastDate) : a.id.localeCompare(b.id, undefined, { numeric: true }));
+
+                const displayList = studentPackArr.slice(0, 100);
+                const limitNote = studentPackArr.length > 100 ? `<p class="text-[11px] text-amber-700 bg-amber-50 p-2.5 rounded-xl font-bold text-center">※軽量表示のため先頭100名のみ表示中（全${studentPackArr.length}名分は上の「CSV出力」から全員分ダウンロードできます）</p>` : "";
+
+                container.innerHTML = limitNote + displayList.map(s => `
+                    <div class="bg-white border-2 ${s.allCleared ? 'border-amber-300 bg-amber-50/20' : 'border-slate-100'} rounded-2xl p-3.5 flex flex-wrap justify-between items-center gap-3 shadow-sm">
+                        <div class="flex items-center gap-3">
+                            <span class="font-extrabold text-sm md:text-base text-slate-800">${s.id}</span>
+                            <span class="text-xs font-mono bg-amber-50 px-2.5 py-0.5 rounded border border-amber-200 text-slate-800">${s.masterCode}</span>
                         </div>
-                    `).join("");
-                    return `
-                        <details class="group bg-white border-2 ${s.allCleared ? 'border-amber-300' : 'border-slate-100'} rounded-2xl overflow-hidden shadow-sm">
-                            <summary class="flex flex-wrap justify-between items-center font-extrabold cursor-pointer list-none p-4 hover:bg-slate-50 gap-3">
-                                <div class="flex items-center gap-3">
-                                    <div class="bg-sky-100 text-sky-600 w-10 h-10 rounded-full flex items-center justify-center text-sm"><i data-lucide="user"></i></div>
-                                    <div><p class="text-[10px] text-slate-400">生徒ID</p><p class="text-lg text-slate-800">${s.id}</p></div>
-                                </div>
-                                <div class="flex items-center gap-5">
-                                    <div class="text-center"><p class="text-[10px] text-amber-600">マスターコード</p><p class="text-xs font-mono bg-amber-50 px-2.5 py-0.5 rounded border border-amber-200 text-slate-800">${s.masterCode}</p></div>
-                                    <div class="text-center"><p class="text-[10px] text-slate-400">クリア進捗</p><p class="text-sm ${s.allCleared ? 'text-amber-600' : 'text-sky-600'}">${s.clearedCount} / ${s.totalStages} ボタン満点</p></div>
-                                    <div class="text-center"><p class="text-[10px] text-slate-400">総挑戦回数</p><p class="text-sm text-slate-700">${s.totalAttempts}回</p></div>
-                                    <i data-lucide="chevron-down" class="w-5 h-5 text-slate-400"></i>
-                                </div>
-                            </summary>
-                            <div class="p-4 pt-2 border-t border-slate-100 space-y-2">${stRows}</div>
-                        </details>
-                    `;
-                }).join("");
-                lucide.createIcons();
+                        <div class="flex items-center gap-4 text-xs font-extrabold">
+                            <span class="${s.allCleared ? 'text-amber-600' : 'text-sky-600'}">${s.clearedCount} / ${s.totalStages} ボタン満点</span>
+                            <span class="text-slate-500">計${s.totalAttempts}回</span>
+                        </div>
+                    </div>
+                `).join("");
                 return;
             }
 
             const filteredHistory = filterQuest === "ALL" ? localHistory : localHistory.filter(h => h.quest === filterQuest);
-
             let studentMap = {};
             filteredHistory.forEach(h => {
-                if(!studentMap[h.studentId]) {
-                    studentMap[h.studentId] = { id: h.studentId, totalQs: 0, totalCorrect: 0, maxScore: 0, maxTotal: 0, firstScore: null, firstTotal: 0, attempts: 0, isPerfect: false, quests: [], lastDate: new Date(0) };
+                if (!h.studentId) return;
+                if (!studentMap[h.studentId]) {
+                    studentMap[h.studentId] = { id: h.studentId, totalQs: 0, totalCorrect: 0, attempts: 0, isPerfect: false, lastDate: new Date(0) };
                 }
                 let s = studentMap[h.studentId];
-                s.totalQs += h.total;
-                s.totalCorrect += h.score;
+                s.totalQs += (h.total || 0);
+                s.totalCorrect += (h.score || 0);
                 s.attempts++;
-                if (h.score >= s.maxScore) {
-                    s.maxScore = h.score;
-                    s.maxTotal = h.total;
-                }
                 if (h.percentage === 100) s.isPerfect = true;
-                s.quests.push(h); 
                 let d = new Date(h.timestamp);
-                if(d > s.lastDate) s.lastDate = d;
+                if (d > s.lastDate) s.lastDate = d;
             });
 
             let studentArr = Object.values(studentMap);
-            studentArr.forEach(s => {
-                s.quests.sort((a,b) => new Date(a.timestamp) - new Date(b.timestamp));
-                if (s.quests.length > 0) {
-                    const first = s.quests[0];
-                    s.firstScore = first.score;
-                    s.firstTotal = first.total;
-                }
-                s.quests.reverse();
-            });
+            if (searchTerm) {
+                studentArr = studentArr.filter(s => String(s.id).toLowerCase().includes(searchTerm));
+            }
 
-            if(studentArr.length === 0) {
+            if (studentArr.length === 0) {
                 container.innerHTML = `<p class="text-slate-400 font-bold text-center py-6 text-sm bg-slate-50 rounded-2xl border-2 border-dashed border-slate-200">該当する学習記録がありません。</p>`;
                 return;
             }
 
-            studentArr.sort((a,b) => {
-                if(adminStudentSortMode === 'id') return a.id.localeCompare(b.id, undefined, { numeric: true });
-                if(adminStudentSortMode === 'totalQs') return b.totalQs - a.totalQs;
-                if(adminStudentSortMode === 'avg') { const avgA = a.totalQs > 0 ? (a.totalCorrect / a.totalQs) : 0; const avgB = b.totalQs > 0 ? (b.totalCorrect / b.totalQs) : 0; return avgB - avgA; }
-                if(adminStudentSortMode === 'date') return b.lastDate - a.lastDate;
-            });
+            studentArr.sort((a, b) => adminStudentSortMode === 'date' ? (b.lastDate - a.lastDate) : a.id.localeCompare(b.id, undefined, { numeric: true }));
 
-            ['id', 'totalQs', 'avg', 'date'].forEach(mode => {
-                const btn = document.getElementById(`sort-btn-${mode}`);
-                if (!btn) return;
-                if(mode === adminStudentSortMode) { btn.className = "whitespace-nowrap px-3 py-1.5 rounded-lg bg-sky-500 text-white font-extrabold shadow-sm transition-colors"; } 
-                else { btn.className = "whitespace-nowrap px-3 py-1.5 rounded-lg bg-white text-slate-600 border border-slate-200 shadow-sm hover:bg-sky-50 transition-colors"; }
-            });
+            const displayList = studentArr.slice(0, 100);
+            const limitNote = studentArr.length > 100 ? `<p class="text-[11px] text-amber-700 bg-amber-50 p-2.5 rounded-xl font-bold text-center">※軽量表示のため先頭100名のみ表示中（全${studentArr.length}名分は上の「CSV出力」から全員分ダウンロードできます）</p>` : "";
 
-            container.innerHTML = studentArr.map(s => {
-                const avg = s.totalQs > 0 ? Math.round((s.totalCorrect / s.totalQs)*100) : 0;
-                const dateStr = s.lastDate.toLocaleDateString('ja-JP', {month:'short', day:'numeric', hour:'2-digit', minute:'2-digit'});
-                
-                const historyHTML = s.quests.map(hq => {
-                    const qDate = new Date(hq.timestamp).toLocaleDateString('ja-JP', {month:'short', day:'numeric', hour:'2-digit', minute:'2-digit'});
-                    const statusBadge = hq.percentage === 100
-                        ? `<span class="bg-amber-100 text-amber-800 text-xs px-2 py-0.5 rounded font-extrabold border border-amber-200">👑 PERFECT!</span>`
-                        : `<span class="bg-slate-100 text-slate-600 text-xs px-2 py-0.5 rounded font-bold">${hq.percentage}%</span>`;
-                    let detailsHTML = '';
-                    if(hq.details && hq.details.length > 0) {
-                        detailsHTML = `<div class="mt-2 pl-3 border-l-2 border-slate-200 space-y-2">` + hq.details.map(w => {
-                            const qInfo = localQuestions.find(lq => String(lq.id) === String(w.id)) || {};
-                            const qText = w.question || qInfo.question || "問題文なし";
-                            const sText = w.sentence || qInfo.sentence || "";
-                            const sHtml = sText ? `<span class="block text-slate-800 font-extrabold mt-0.5">${sText}</span>` : "";
-                            if (w.isCorrect) {
-                                return `<div class="text-[11px] text-slate-500"><span class="text-emerald-500 font-bold">⭕️ ID: ${w.id}</span> ${sHtml} <span class="text-emerald-600 font-bold ml-1">正解: ${w.correctAnswer}</span></div>`;
-                            } else {
-                                return `<div class="text-[11px] text-slate-500"><span class="text-rose-500 font-bold">❌ ID: ${w.id}</span><span class="block text-slate-600 font-bold mt-0.5">${qText}</span>${sHtml}<div class="mt-1 bg-white border border-rose-100 rounded p-1.5 inline-block">選んだ答え: <span class="text-rose-600 font-bold">${w.userAnswer}</span> | 正解: <span class="text-emerald-600 font-bold">${w.correctAnswer}</span></div></div>`;
-                            }
-                        }).join("") + `</div>`;
-                    }
-                    return `<div class="bg-slate-50 p-3 rounded-xl mb-2"><div class="flex flex-wrap justify-between items-center mb-1 gap-2"><span class="font-extrabold text-sm text-slate-700">${hq.quest}</span><div class="flex items-center gap-2">${statusBadge}<span class="text-xs font-bold text-slate-400">${qDate}</span></div></div><p class="text-xs font-bold text-slate-500">スコア: ${hq.score}/${hq.total} (${hq.percentage}%)</p>${detailsHTML}</div>`;
-                }).join("");
-
-                return `<details class="group bg-white border-2 border-slate-100 rounded-2xl overflow-hidden [&_summary::-webkit-details-marker]:hidden shadow-sm"><summary class="flex flex-wrap sm:flex-nowrap justify-between items-center font-extrabold cursor-pointer list-none p-4 hover:bg-slate-50 transition-colors gap-3"><div class="flex items-center gap-3 w-full sm:w-auto"><div class="bg-sky-100 text-sky-600 w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0 text-sm"><i data-lucide="user"></i></div><div><p class="text-[10px] text-slate-400 mb-0.5 leading-none">生徒ID</p><p class="text-lg text-slate-800 leading-none">${s.id}</p></div></div><div class="flex items-center gap-4 sm:gap-6 w-full sm:w-auto justify-between sm:justify-end">${filterQuest !== 'ALL' ? `<div class="text-center"><p class="text-[10px] text-amber-600">達成状況</p><p class="text-xs font-extrabold ${s.isPerfect ? 'text-amber-600 bg-amber-50 border-amber-200' : 'text-slate-500 bg-slate-50 border-slate-200'} px-2 py-0.5 rounded border">${s.isPerfect ? '👑 PERFECT!' : '挑戦中'}</p></div><div class="text-center"><p class="text-[10px] text-slate-400">最高 / 初回</p><p class="text-sm text-sky-600">${s.maxScore}点 / ${s.firstScore}点</p></div>` : `<div class="text-center"><p class="text-[10px] text-slate-400">累計問題数</p><p class="text-sm text-slate-700">${s.totalQs}</p></div>`}<div class="text-center"><p class="text-[10px] text-slate-400">正答率</p><p class="text-sm text-emerald-600">${avg}%</p></div><div class="text-center hidden sm:block"><p class="text-[10px] text-slate-400">最終学習</p><p class="text-xs text-slate-500">${dateStr}</p></div><span class="transition-transform duration-300 group-open:-rotate-180 text-slate-400"><i data-lucide="chevron-down" class="w-5 h-5"></i></span></div></summary><div class="p-4 pt-0 border-t-2 border-dashed border-slate-100 bg-white flex flex-col max-h-[400px] overflow-y-auto custom-scrollbar"><h4 class="text-xs font-extrabold text-slate-400 mb-3 mt-3 flex items-center gap-1"><i data-lucide="clock" class="w-3 h-3"></i> 学習のきろくと回答詳細</h4>${historyHTML}</div></details>`;
+            container.innerHTML = limitNote + displayList.map(s => {
+                const dateStr = s.lastDate.toLocaleDateString('ja-JP', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+                return `
+                    <div class="bg-white border-2 border-slate-100 rounded-2xl p-3.5 flex flex-wrap justify-between items-center gap-3 shadow-sm">
+                        <div class="flex items-center gap-2.5">
+                            <span class="font-extrabold text-sm md:text-base text-slate-800">${s.id}</span>
+                            ${filterQuest !== 'ALL' && s.isPerfect ? `<span class="bg-amber-100 text-amber-700 text-[10px] font-extrabold px-2 py-0.5 rounded-full border border-amber-200">👑 PERFECT!</span>` : ''}
+                        </div>
+                        <div class="flex items-center gap-4 text-xs font-bold text-slate-500">
+                            <span>挑戦: <b class="text-slate-700">${s.attempts}回</b></span>
+                            <span>累計: <b class="text-slate-700">${s.totalQs}問</b></span>
+                            <span class="hidden sm:inline text-slate-400">最終: ${dateStr}</span>
+                        </div>
+                    </div>
+                `;
             }).join("");
-            lucide.createIcons();
-        }
+        };
 
-        window.exportQuestReportCSV = function() {
+        window.exportQuestReportCSV = async function() {
+            if (!isAdminHistoryLoaded) {
+                await loadAdminHistoryOnDemand();
+            }
             const filterQuest = document.getElementById("admin-quest-filter")?.value || "ALL";
 
             if (filterQuest.startsWith("__PACK__:")) {
@@ -1976,7 +2223,7 @@
             }
         }
 
-        window.exportCSV = async function(isTemplate = false) { const headers = ["id", "main_category", "sub_category", "type", "question", "sentence", "answer1", "answer2", "option1", "option2", "option3", "option4", "option5", "option6", "option7", "option8", "explanation"]; let dataToExport = []; if (isTemplate) { let dummy = {}; headers.forEach(h => dummy[h] = ""); dummy.id = "1001"; dummy.main_category = "語法・文法"; dummy.sub_category = "1 動詞の語法①"; dummy.type = "default"; dummy.question = "次の（ ）に入る最も適切な語を選びなさい"; dummy.sentence = "Let's ( ) the program tomorrow."; dummy.answer1 = "discuss"; dummy.option1 = "discuss"; dummy.option2 = "talk"; dummy.option3 = "discuss of"; dummy.option4 = "chat"; dummy.explanation = "【訳】あとでその計画について話し合おう。 discussは他動詞なので前置詞は不要。"; dataToExport.push(dummy); } else { showToast("データを集めています..."); try { const qSnap = await getDocs(collection(db, 'questions')); qSnap.forEach(doc => { const data = doc.data(); let row = {}; headers.forEach(h => { row[h] = data[h] || ""; }); dataToExport.push(row); }); if (dataToExport.length === 0) { showToast("まだ問題が登録されていません。"); return; } } catch (error) { showToast("取得に失敗しました。"); return; } } const csv = Papa.unparse({ fields: headers, data: dataToExport }, { quotes: true }); const bom = new Uint8Array([0xEF, 0xBB, 0xBF]); const blob = new Blob([bom, csv], { type: "text/csv;charset=utf-8;" }); const url = URL.createObjectURL(blob); const a = document.createElement("a"); a.href = url; a.download = isTemplate ? "template_english_space.csv" : "backup_english_space_questions.csv"; document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url); showToast(isTemplate ? "テンプレートをダウンロードしました📥" : "全データを出力しました！📥"); }
+        window.exportCSV = async function(isTemplate = false) { const headers = ["id", "main_category", "sub_category", "type", "question", "sentence", "answer1", "answer2", "option1", "option2", "option3", "option4", "option5", "option6", "option7", "option8", "explanation"]; let dataToExport = []; if (isTemplate) { let dummy = {}; headers.forEach(h => dummy[h] = ""); dummy.id = "1001"; dummy.main_category = "語法・文法"; dummy.sub_category = "1 動詞の語法①"; dummy.type = "default"; dummy.question = "次の（ ）に入る最も適切な語を選びなさい"; dummy.sentence = "Let's ( ) the program tomorrow."; dummy.answer1 = "discuss"; dummy.option1 = "discuss"; dummy.option2 = "talk"; dummy.option3 = "discuss of"; dummy.option4 = "chat"; dummy.explanation = "【訳】あとでその計画について話し合おう。 discussは他動詞なので前置詞は不要。"; dataToExport.push(dummy); } else { showToast("データを集めています..."); try { const qSnap = await getDocs(collection(db, 'questions')); qSnap.forEach(docSnap => { const data = docSnap.data(); let row = {}; headers.forEach(h => { row[h] = data[h] || ""; }); dataToExport.push(row); }); if (dataToExport.length === 0) { showToast("まだ問題が登録されていません。"); return; } } catch (error) { showToast("取得に失敗しました。"); return; } } const csv = Papa.unparse({ fields: headers, data: dataToExport }, { quotes: true }); const bom = new Uint8Array([0xEF, 0xBB, 0xBF]); const blob = new Blob([bom, csv], { type: "text/csv;charset=utf-8;" }); const url = URL.createObjectURL(blob); const a = document.createElement("a"); a.href = url; a.download = isTemplate ? "template_english_space.csv" : "backup_english_space_questions.csv"; document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url); showToast(isTemplate ? "テンプレートをダウンロードしました📥" : "全データを出力しました！📥"); }
         window.handleCSVUpload = function(event) { 
             const file = event.target.files[0]; if (!file) return; showToast("CSVを解析しています..."); 
             Papa.parse(file, { 
